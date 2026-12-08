@@ -295,12 +295,14 @@ static int take_reading(const options_t *opts, reader_t *r, sample_t *s)
 
     if (status == SAMPLE_OK) {
         if (r->failing) {
-            fprintf(stderr, "ds18b20_reader: sensor recovered\n");
+            log_hub("sensor recovered", 0);
         }
         r->failing = false;
     } else {
         if (!r->failing) {
-            fprintf(stderr, "ds18b20_reader: sensor error: %s\n", why);
+            char msg[160];
+            snprintf(msg, sizeof msg, "sensor error: %s", why);
+            log_hub(msg, 0);
         }
         r->failing = true;
         r->have_path = false;
