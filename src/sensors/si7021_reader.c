@@ -3,6 +3,8 @@
 
 #include "si7021.h"
 #include "si7021_i2c.h"
+#include "../common/ipc.h"
+#include "../common/logtime.h"
 
 #include <errno.h>
 #include <signal.h>
@@ -16,13 +18,17 @@
 
 /*
  * Si7021 sensor process (Mechanism E). Every interval it reads the sensor
- * and prints two lines to stdout: the humidity sample, then the air
- * temperature sample. Failed reads are recorded too, with an error status.
- * The connection to the hub comes later; for now the lines are the output.
+ * and produces two samples: the humidity sample, then the air temperature
+ * sample. Failed reads are recorded too, with an error status. With
+ * --hub PATH the samples are sent to the hub's Unix socket; without it they
+ * are printed to stdout, one line each. If the hub is missing or the
+ * connection breaks, the samples are dropped (seq still counts them, so the
+ * hub sees the gap) and the reader tries to reconnect on the next cycle.
  *
  * Exit status: 0 on a clean stop (SIGINT or SIGTERM); 1 on a fatal system
  * error; 2 on bad command-line arguments. With --once it is 0 if both
- * samples were OK and 1 if either was an error.
+ * samples were OK (and delivered to the hub, if --hub was given) and 1
+ * otherwise.
  */
 
 #define DEFAULT_BUS         "/dev/i2c-1"
@@ -34,6 +40,7 @@ typedef struct {
     const char *bus;
     double      interval_s;
     bool        once;
+    const char *hub_path;  /* hub socket, or NULL to print to stdout */
 } options_t;
 
 typedef struct {
@@ -63,9 +70,11 @@ static void usage(FILE *to)
 {
     fprintf(to,
             "usage: si7021_reader [--bus DEVICE] [--interval SECONDS] [--once]\n"
+            "                     [--hub PATH]\n"
             "  --bus DEVICE        I2C bus device (default %s)\n"
             "  --interval SECONDS  time between readings, > 0 (default %.0f)\n"
-            "  --once              take one reading and exit\n",
+            "  --once              take one reading and exit\n"
+            "  --hub PATH          send samples to the hub's Unix socket instead of printing\n",
             DEFAULT_BUS, DEFAULT_INTERVAL_S);
 }
 
@@ -75,6 +84,7 @@ static int parse_args(int argc, char **argv, options_t *opts)
     opts->bus = DEFAULT_BUS;
     opts->interval_s = DEFAULT_INTERVAL_S;
     opts->once = false;
+    opts->hub_path = NULL;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--once") == 0) {
@@ -106,6 +116,18 @@ static int parse_args(int argc, char **argv, options_t *opts)
                 return -1;
             }
             opts->interval_s = v;
+        } else if (strcmp(argv[i], "--hub") == 0) {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "si7021_reader: --hub needs a value\n");
+                return -1;
+            }
+            i++;
+            if (!ipc_path_fits(argv[i])) {
+                fprintf(stderr, "si7021_reader: --hub path is empty or too long: %s\n",
+                        argv[i]);
+                return -1;
+            }
+            opts->hub_path = argv[i];
         } else {
             fprintf(stderr, "si7021_reader: unknown argument: %s\n", argv[i]);
             return -1;
@@ -211,6 +233,53 @@ static int print_sample(const sample_t *s)
         return -1;
     }
     return 0;
+}
+
+/* Log a hub event to stderr with a local-time timestamp. */
+static void log_hub(const char *what, int err)
+{
+    char ts[LOG_TIMESTAMP_SIZE];
+    if (log_timestamp(time(NULL), ts, sizeof ts) != 0) {
+        snprintf(ts, sizeof ts, "unknown-time");
+    }
+    if (err != 0) {
+        fprintf(stderr, "si7021_reader: %s: %s (%s)\n", ts, what, strerror(err));
+    } else {
+        fprintf(stderr, "si7021_reader: %s: %s\n", ts, what);
+    }
+}
+
+/*
+ * Hand the two samples of one cycle to the hub, or print them if no hub
+ * was given. With a hub there is one connect attempt per cycle: if the
+ * first send fails, the second sample is dropped too. "hub unavailable" and
+ * "hub reconnected" are each logged once per outage. Returns true if both
+ * samples were delivered (or printed).
+ */
+static bool deliver(const options_t *opts, ipc_client_t *hub,
+                    const sample_t *samples, size_t n)
+{
+    if (opts->hub_path == NULL) {
+        for (size_t i = 0; i < n; i++) {
+            if (print_sample(&samples[i]) != 0) {
+                die("writing to stdout");
+            }
+        }
+        return true;
+    }
+    switch (ipc_client_send(hub, samples, n)) {
+    case IPC_OK:
+        return true;
+    case IPC_RECOVERED:
+        log_hub("hub reconnected", 0);
+        return true;
+    case IPC_DOWN_NEW:
+        log_hub("hub unavailable", hub->last_errno);
+        return false;
+    case IPC_DOWN:
+        return false;
+    }
+    return false;
 }
 
 /* Fill `s` with one sample and advance the shared sequence counter. */
@@ -337,6 +406,8 @@ int main(int argc, char **argv)
     reader_t reader;
     memset(&reader, 0, sizeof reader);
     reader.fd = -1;
+    ipc_client_t hub;
+    ipc_client_init(&hub, opts.hub_path);
 
     int64_t deadline_ns;
     if (mono_ns(&deadline_ns) != 0) {
@@ -350,12 +421,11 @@ int main(int argc, char **argv)
         if (take_reading(&opts, &reader, &rh, &temp) != 0) {
             die("clock_gettime(CLOCK_REALTIME)");
         }
-        if (print_sample(&rh) != 0 || print_sample(&temp) != 0) {
-            die("writing to stdout");
-        }
+        sample_t pair[2] = { rh, temp };
+        bool delivered = deliver(&opts, &hub, pair, 2);
 
         if (opts.once) {
-            if (rh.status != SAMPLE_OK || temp.status != SAMPLE_OK) {
+            if (rh.status != SAMPLE_OK || temp.status != SAMPLE_OK || !delivered) {
                 exit_status = 1;
             }
             break;
@@ -376,6 +446,7 @@ int main(int argc, char **argv)
         }
     }
 
+    ipc_client_close(&hub);
     si7021_close(reader.fd);
     if (stop_requested) {
         fprintf(stderr, "si7021_reader: stopping\n");

@@ -2,6 +2,8 @@
 #define _XOPEN_SOURCE 700
 
 #include "ds18b20.h"
+#include "../common/ipc.h"
+#include "../common/logtime.h"
 
 #include <errno.h>
 #include <signal.h>
@@ -16,12 +18,16 @@
 /*
  * DS18B20 sensor process (Mechanism E). Every interval it finds the
  * sensor, reads it, and prints one line per reading to stdout. Failed
- * reads are recorded too, with an error status. The connection to the hub
- * comes later; for now the line is the output.
+ * reads are recorded too, with an error status. With --hub PATH each
+ * sample is sent to the hub's Unix socket instead; without it, the line is
+ * the output. If the hub is missing or the connection breaks, the sample is
+ * dropped (seq still counts it, so the hub sees the gap) and the reader
+ * tries to reconnect on the next cycle.
  *
  * Exit status: 0 on a clean stop (SIGINT or SIGTERM); 1 on a fatal system
  * error; 2 on bad command-line arguments. With --once it is 0 if the
- * reading was OK and 1 if it was an error.
+ * reading was OK (and delivered to the hub, if --hub was given) and 1
+ * otherwise.
  */
 
 #define DEFAULT_W1_DIR      "/sys/bus/w1/devices"
@@ -34,6 +40,7 @@ typedef struct {
     const char *w1_dir;
     double      interval_s;
     bool        once;
+    const char *hub_path;  /* hub socket, or NULL to print to stdout */
 } options_t;
 
 typedef struct {
@@ -64,9 +71,11 @@ static void usage(FILE *to)
 {
     fprintf(to,
             "usage: ds18b20_reader [--w1-dir DIR] [--interval SECONDS] [--once]\n"
+            "                       [--hub PATH]\n"
             "  --w1-dir DIR        1-Wire device folder (default %s)\n"
             "  --interval SECONDS  time between readings, > 0 (default %.0f)\n"
-            "  --once              take one reading and exit\n",
+            "  --once              take one reading and exit\n"
+            "  --hub PATH          send samples to the hub's Unix socket instead of printing\n",
             DEFAULT_W1_DIR, DEFAULT_INTERVAL_S);
 }
 
@@ -76,6 +85,7 @@ static int parse_args(int argc, char **argv, options_t *opts)
     opts->w1_dir = DEFAULT_W1_DIR;
     opts->interval_s = DEFAULT_INTERVAL_S;
     opts->once = false;
+    opts->hub_path = NULL;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--once") == 0) {
@@ -107,6 +117,18 @@ static int parse_args(int argc, char **argv, options_t *opts)
                 return -1;
             }
             opts->interval_s = v;
+        } else if (strcmp(argv[i], "--hub") == 0) {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "ds18b20_reader: --hub needs a value\n");
+                return -1;
+            }
+            i++;
+            if (!ipc_path_fits(argv[i])) {
+                fprintf(stderr, "ds18b20_reader: --hub path is empty or too long: %s\n",
+                        argv[i]);
+                return -1;
+            }
+            opts->hub_path = argv[i];
         } else {
             fprintf(stderr, "ds18b20_reader: unknown argument: %s\n", argv[i]);
             return -1;
@@ -199,6 +221,49 @@ static int print_sample(const sample_t *s)
         return -1;
     }
     return 0;
+}
+
+/* Log a hub event to stderr with a local-time timestamp. */
+static void log_hub(const char *what, int err)
+{
+    char ts[LOG_TIMESTAMP_SIZE];
+    if (log_timestamp(time(NULL), ts, sizeof ts) != 0) {
+        snprintf(ts, sizeof ts, "unknown-time");
+    }
+    if (err != 0) {
+        fprintf(stderr, "ds18b20_reader: %s: %s (%s)\n", ts, what, strerror(err));
+    } else {
+        fprintf(stderr, "ds18b20_reader: %s: %s\n", ts, what);
+    }
+}
+
+/*
+ * Hand the sample to the hub, or print it if no hub was given. With a hub,
+ * a failed send drops the sample and the reader carries on; "hub
+ * unavailable" and "hub reconnected" are each logged once per outage.
+ * Returns true if the sample was delivered (or printed).
+ */
+static bool deliver(const options_t *opts, ipc_client_t *hub, const sample_t *s)
+{
+    if (opts->hub_path == NULL) {
+        if (print_sample(s) != 0) {
+            die("writing to stdout");
+        }
+        return true;
+    }
+    switch (ipc_client_send(hub, s, 1)) {
+    case IPC_OK:
+        return true;
+    case IPC_RECOVERED:
+        log_hub("hub reconnected", 0);
+        return true;
+    case IPC_DOWN_NEW:
+        log_hub("hub unavailable", hub->last_errno);
+        return false;
+    case IPC_DOWN:
+        return false;
+    }
+    return false;
 }
 
 /*
@@ -305,6 +370,8 @@ int main(int argc, char **argv)
 
     reader_t reader;
     memset(&reader, 0, sizeof reader);
+    ipc_client_t hub;
+    ipc_client_init(&hub, opts.hub_path);
 
     int64_t deadline_ns;
     if (mono_ns(&deadline_ns) != 0) {
@@ -317,12 +384,10 @@ int main(int argc, char **argv)
         if (take_reading(&opts, &reader, &sample) != 0) {
             die("clock_gettime(CLOCK_REALTIME)");
         }
-        if (print_sample(&sample) != 0) {
-            die("writing to stdout");
-        }
+        bool delivered = deliver(&opts, &hub, &sample);
 
         if (opts.once) {
-            if (sample.status != SAMPLE_OK) {
+            if (sample.status != SAMPLE_OK || !delivered) {
                 exit_status = 1;
             }
             break;
@@ -343,6 +408,7 @@ int main(int argc, char **argv)
         }
     }
 
+    ipc_client_close(&hub);
     if (stop_requested) {
         fprintf(stderr, "ds18b20_reader: stopping\n");
     }

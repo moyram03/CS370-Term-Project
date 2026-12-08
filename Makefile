@@ -15,10 +15,14 @@ MOLD_SRC   = tests/test_mold.c src/analysis/mold.c
 MOLD_DEP   = src/analysis/mold.h
 SENSORS_SRC = tests/test_sensors.c src/sensors/ds18b20.c src/sensors/si7021.c
 SENSORS_DEP = src/sensors/ds18b20.h src/sensors/si7021.h src/common/sample.h
-READER_SRC  = src/sensors/ds18b20_reader.c src/sensors/ds18b20.c
-READER_DEP  = src/sensors/ds18b20.h src/common/sample.h
-SI_READER_SRC = src/sensors/si7021_reader.c src/sensors/si7021_i2c.c src/sensors/si7021.c
-SI_READER_DEP = src/sensors/si7021.h src/sensors/si7021_i2c.h src/common/sample.h
+IPC_SRC    = tests/test_ipc.c src/common/ipc.c src/common/logtime.c
+IPC_DEP    = src/common/ipc.h src/common/logtime.h src/common/sample.h
+READER_SRC  = src/sensors/ds18b20_reader.c src/sensors/ds18b20.c src/common/ipc.c src/common/logtime.c
+READER_DEP  = src/sensors/ds18b20.h src/common/ipc.h src/common/logtime.h src/common/sample.h
+SI_READER_SRC = src/sensors/si7021_reader.c src/sensors/si7021_i2c.c src/sensors/si7021.c \
+                src/common/ipc.c src/common/logtime.c
+SI_READER_DEP = src/sensors/si7021.h src/sensors/si7021_i2c.h src/common/ipc.h \
+                src/common/logtime.h src/common/sample.h
 MOLDDET_SRC = src/app/molddet.c src/store/applog.c src/analysis/mold.c \
               src/sensors/ds18b20.c src/sensors/si7021.c src/sensors/si7021_i2c.c
 MOLDDET_DEP = src/store/applog.h src/analysis/mold.h src/sensors/ds18b20.h \
@@ -26,23 +30,25 @@ MOLDDET_DEP = src/store/applog.h src/analysis/mold.h src/sensors/ds18b20.h \
 
 .PHONY: all test asan clean
 
-all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/ds18b20_reader
+all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc $(BUILD)/ds18b20_reader
 
 # Build and run all tests. All always run, so a failure in one does not
 # hide the others; the target fails if any failed.
-test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors
+test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc
 	@status=0; \
 	./$(BUILD)/test_applog || status=1; \
 	./$(BUILD)/test_mold || status=1; \
 	./$(BUILD)/test_sensors || status=1; \
+	./$(BUILD)/test_ipc || status=1; \
 	exit $$status
 
 # Build all tests with AddressSanitizer and UBSan, then run them.
-asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors
+asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors $(ASAN)/test_ipc
 	@status=0; \
 	./$(ASAN)/test_applog || status=1; \
 	./$(ASAN)/test_mold || status=1; \
 	./$(ASAN)/test_sensors || status=1; \
+	./$(ASAN)/test_ipc || status=1; \
 	exit $$status
 
 $(BUILD)/test_applog: $(APPLOG_SRC) $(APPLOG_DEP) | $(BUILD)
@@ -52,6 +58,9 @@ $(BUILD)/test_mold: $(MOLD_SRC) $(MOLD_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
 
 $(BUILD)/test_sensors: $(SENSORS_SRC) $(SENSORS_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
+
+$(BUILD)/test_ipc: $(IPC_SRC) $(IPC_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 # The DS18B20 sensor process.
@@ -78,6 +87,9 @@ $(ASAN)/test_mold: $(MOLD_SRC) $(MOLD_DEP) | $(ASAN)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^) -lm
 
 $(ASAN)/test_sensors: $(SENSORS_SRC) $(SENSORS_DEP) | $(ASAN)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^)
+
+$(ASAN)/test_ipc: $(IPC_SRC) $(IPC_DEP) | $(ASAN)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^)
 
 $(BUILD) $(ASAN):
