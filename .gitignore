@@ -3,3 +3,4 @@ build/
 Dev1.zip
 *.log
 *.log.tmp
+*.sock

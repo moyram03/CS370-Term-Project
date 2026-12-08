@@ -17,6 +17,18 @@ SENSORS_SRC = tests/test_sensors.c src/sensors/ds18b20.c src/sensors/si7021.c
 SENSORS_DEP = src/sensors/ds18b20.h src/sensors/si7021.h src/common/sample.h
 IPC_SRC    = tests/test_ipc.c src/common/ipc.c src/common/logtime.c
 IPC_DEP    = src/common/ipc.h src/common/logtime.h src/common/sample.h
+HUB_TEST_SRC = tests/test_hub.c src/hub/hub_state.c src/analysis/mold.c
+HUB_TEST_DEP = src/hub/hub_state.h src/analysis/mold.h src/common/sample.h
+HUB_SRC    = src/hub/hub.c src/hub/hub_state.c src/store/applog.c src/analysis/mold.c \
+             src/common/ipc.c src/common/logtime.c
+HUB_DEP    = src/hub/hub_state.h src/store/applog.h src/analysis/mold.h \
+             src/common/ipc.h src/common/logtime.h src/common/sample.h
+# The hub reports the commit it was built from; rebuilt every time (see FORCE)
+# so the hash cannot go stale. "-dirty" means uncommitted changes to tracked files.
+HUB_COMMIT := $(shell git describe --always --dirty 2>/dev/null)
+ifeq ($(HUB_COMMIT),)
+HUB_COMMIT := unknown
+endif
 READER_SRC  = src/sensors/ds18b20_reader.c src/sensors/ds18b20.c src/common/ipc.c src/common/logtime.c
 READER_DEP  = src/sensors/ds18b20.h src/common/ipc.h src/common/logtime.h src/common/sample.h
 SI_READER_SRC = src/sensors/si7021_reader.c src/sensors/si7021_i2c.c src/sensors/si7021.c \
@@ -28,27 +40,32 @@ MOLDDET_SRC = src/app/molddet.c src/store/applog.c src/analysis/mold.c \
 MOLDDET_DEP = src/store/applog.h src/analysis/mold.h src/sensors/ds18b20.h \
               src/sensors/si7021.h src/sensors/si7021_i2c.h src/common/sample.h
 
-.PHONY: all test asan clean
+.PHONY: all test asan clean FORCE
 
-all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc $(BUILD)/ds18b20_reader
+all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
+    $(BUILD)/test_hub $(BUILD)/ds18b20_reader $(BUILD)/hub
 
 # Build and run all tests. All always run, so a failure in one does not
 # hide the others; the target fails if any failed.
-test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc
+test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
+    $(BUILD)/test_hub
 	@status=0; \
 	./$(BUILD)/test_applog || status=1; \
 	./$(BUILD)/test_mold || status=1; \
 	./$(BUILD)/test_sensors || status=1; \
 	./$(BUILD)/test_ipc || status=1; \
+	./$(BUILD)/test_hub || status=1; \
 	exit $$status
 
 # Build all tests with AddressSanitizer and UBSan, then run them.
-asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors $(ASAN)/test_ipc
+asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors $(ASAN)/test_ipc \
+    $(ASAN)/test_hub
 	@status=0; \
 	./$(ASAN)/test_applog || status=1; \
 	./$(ASAN)/test_mold || status=1; \
 	./$(ASAN)/test_sensors || status=1; \
 	./$(ASAN)/test_ipc || status=1; \
+	./$(ASAN)/test_hub || status=1; \
 	exit $$status
 
 $(BUILD)/test_applog: $(APPLOG_SRC) $(APPLOG_DEP) | $(BUILD)
@@ -62,6 +79,15 @@ $(BUILD)/test_sensors: $(SENSORS_SRC) $(SENSORS_DEP) | $(BUILD)
 
 $(BUILD)/test_ipc: $(IPC_SRC) $(IPC_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
+
+$(BUILD)/test_hub: $(HUB_TEST_SRC) $(HUB_TEST_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
+# The hub process.
+$(BUILD)/hub: $(HUB_SRC) $(HUB_DEP) FORCE | $(BUILD)
+	$(CC) $(CFLAGS) -DHUB_COMMIT=\"$(HUB_COMMIT)\" -o $@ $(filter %.c,$^) -lm
+
+FORCE:
 
 # The DS18B20 sensor process.
 $(BUILD)/ds18b20_reader: $(READER_SRC) $(READER_DEP) | $(BUILD)
@@ -91,6 +117,9 @@ $(ASAN)/test_sensors: $(SENSORS_SRC) $(SENSORS_DEP) | $(ASAN)
 
 $(ASAN)/test_ipc: $(IPC_SRC) $(IPC_DEP) | $(ASAN)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^)
+
+$(ASAN)/test_hub: $(HUB_TEST_SRC) $(HUB_TEST_DEP) | $(ASAN)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^) -lm
 
 $(BUILD) $(ASAN):
 	mkdir -p $@
