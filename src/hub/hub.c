@@ -56,12 +56,24 @@
 #define STALE_TICK_NS        1000000000LL
 #define NS_PER_S             1000000000LL
 
+#define DEFAULT_RETAIN_DAYS  30.0
+#define MAX_RETAIN_DAYS      36500.0
+/* The wall clock before this (2025-01-01) cannot be right: the Pi has no RTC
+ * and starts with the wrong time until it is set, and pruning against a
+ * wrong clock would delete good data. */
+#define CLOCK_SET_AFTER_MS   1735689600000LL
+#ifndef HUB_PRUNE_INTERVAL_S
+#define HUB_PRUNE_INTERVAL_S 86400  /* only a build for testing changes this */
+#endif
+#define PRUNE_RETRY_S        3600   /* when the clock looked unset */
+
 typedef struct {
     const char *sock_path;
     const char *log_path;
     double      sync_s;
     double      heartbeat_s;
     double      stale_s;
+    double      retain_days;
 } options_t;
 
 typedef struct {
@@ -93,6 +105,8 @@ typedef struct {
     unsigned long long rejected;  /* samples that failed validation */
     unsigned long long syncs;
     unsigned long long sync_failures;
+    unsigned long long pruned;  /* records removed by retention, in total */
+    int64_t       next_prune_ns;
 
     bool          append_failing;
     bool          sync_failing;
@@ -137,15 +151,17 @@ static void usage(FILE *to)
 {
     fprintf(to,
             "usage: hub [--sock PATH] [--log PATH] [--sync-every SECONDS]\n"
-            "           [--heartbeat SECONDS] [--stale SECONDS]\n"
+            "           [--heartbeat SECONDS] [--stale SECONDS] [--retain-days DAYS]\n"
             "  --sock PATH           Unix socket the readers connect to (default %s)\n"
             "  --log PATH            log file (default %s)\n"
             "  --sync-every SECONDS  time between fsyncs, > 0 (default %.0f)\n"
             "  --heartbeat SECONDS   time between heartbeat lines, > 0 (default %.0f)\n"
             "  --stale SECONDS       a sensor with no OK sample for this long is stale,\n"
-            "                        > 0 (default %.0f)\n",
+            "                        > 0 (default %.0f)\n"
+            "  --retain-days DAYS    keep readings this many days; older ones are removed\n"
+            "                        at startup and every 24 hours, > 0 (default %.0f)\n",
             DEFAULT_SOCK, DEFAULT_LOG, DEFAULT_SYNC_S, DEFAULT_HEARTBEAT_S,
-            DEFAULT_STALE_S);
+            DEFAULT_STALE_S, DEFAULT_RETAIN_DAYS);
 }
 
 /* Parse a number of seconds above 0 and at most MAX_SECONDS. */
@@ -161,6 +177,19 @@ static bool parse_seconds(const char *arg, double *out)
     return true;
 }
 
+/* Parse a number of days above 0 and at most MAX_RETAIN_DAYS. */
+static bool parse_days(const char *arg, double *out)
+{
+    char *end = NULL;
+    errno = 0;
+    double v = strtod(arg, &end);
+    if (errno != 0 || end == arg || *end != '\0' || !(v > 0.0) || v > MAX_RETAIN_DAYS) {
+        return false;
+    }
+    *out = v;
+    return true;
+}
+
 /* Returns 0 to run, 1 if --help was shown, -1 on a bad argument. */
 static int parse_args(int argc, char **argv, options_t *opts)
 {
@@ -169,6 +198,7 @@ static int parse_args(int argc, char **argv, options_t *opts)
     opts->sync_s = DEFAULT_SYNC_S;
     opts->heartbeat_s = DEFAULT_HEARTBEAT_S;
     opts->stale_s = DEFAULT_STALE_S;
+    opts->retain_days = DEFAULT_RETAIN_DAYS;
 
     for (int i = 1; i < argc; i++) {
         const char *arg = argv[i];
@@ -182,7 +212,8 @@ static int parse_args(int argc, char **argv, options_t *opts)
         bool is_sync = strcmp(arg, "--sync-every") == 0;
         bool is_heartbeat = strcmp(arg, "--heartbeat") == 0;
         bool is_stale = strcmp(arg, "--stale") == 0;
-        if (!is_sock && !is_log && !is_sync && !is_heartbeat && !is_stale) {
+        bool is_retain = strcmp(arg, "--retain-days") == 0;
+        if (!is_sock && !is_log && !is_sync && !is_heartbeat && !is_stale && !is_retain) {
             fprintf(stderr, "hub: unknown argument: %s\n", arg);
             return -1;
         }
@@ -205,6 +236,13 @@ static int parse_args(int argc, char **argv, options_t *opts)
                 return -1;
             }
             opts->log_path = value;
+        } else if (is_retain) {
+            if (!parse_days(value, &opts->retain_days)) {
+                fprintf(stderr,
+                        "hub: --retain-days must be a number above 0 and at most %.0f: %s\n",
+                        MAX_RETAIN_DAYS, value);
+                return -1;
+            }
         } else {
             double *target = &opts->stale_s;
             if (is_sync) {
@@ -231,6 +269,16 @@ static int64_t mono_ns(void)
         die("clock_gettime(CLOCK_MONOTONIC)");
     }
     return (int64_t)ts.tv_sec * NS_PER_S + ts.tv_nsec;
+}
+
+/* Wall-clock time in milliseconds since the Unix epoch (what sample timestamps use). */
+static int64_t realtime_ms(void)
+{
+    struct timespec ts;
+    if (clock_gettime(CLOCK_REALTIME, &ts) != 0) {
+        die("clock_gettime(CLOCK_REALTIME)");
+    }
+    return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
 static const char *level_name(mold_level_t level)
@@ -531,6 +579,49 @@ static void sync_log(hub_t *h)
 }
 
 /*
+ * Remove readings older than --retain-days (applog_prune). A failure is
+ * logged and is not fatal: the log stays valid, and it is tried again at the
+ * next time. Nothing else touches the log while this runs, because the hub
+ * is single-threaded.
+ */
+static void prune_log(hub_t *h)
+{
+    int64_t now_ns = mono_ns();
+    int64_t now_ms = realtime_ms();
+    if (now_ms < CLOCK_SET_AFTER_MS) {
+        hub_log("retention: skipped, the clock looks unset (before 2025-01-01); "
+                "trying again in %ds", PRUNE_RETRY_S);
+        h->next_prune_ns = now_ns + (int64_t)PRUNE_RETRY_S * NS_PER_S;
+        return;
+    }
+    h->next_prune_ns = now_ns + (int64_t)HUB_PRUNE_INTERVAL_S * NS_PER_S;
+
+    int64_t cutoff_ms = now_ms - (int64_t)(h->opts.retain_days * (double)APPLOG_DAY_MS);
+    applog_prune_t result;
+    memset(&result, 0, sizeof result);
+    if (applog_prune(h->log, cutoff_ms, &result) == 0) {
+        h->pruned += result.records_removed;
+        if (result.records_removed > 0) {
+            hub_log("retention: removed %zu records older than %g days, kept %zu",
+                    result.records_removed, h->opts.retain_days, result.records_kept);
+        } else {
+            hub_log("retention: nothing older than %g days, kept %zu records",
+                    h->opts.retain_days, result.records_kept);
+        }
+    } else {
+        int err = errno;
+        h->pruned += result.records_removed;
+        if (result.records_removed > 0) {
+            hub_log("retention: removed %zu records older than %g days, but syncing "
+                    "the directory failed: %s", result.records_removed,
+                    h->opts.retain_days, strerror(err));
+        } else {
+            hub_log("retention: failed, the log is unchanged: %s", strerror(err));
+        }
+    }
+}
+
+/*
  * The process's memory use in kilobytes. On Linux this is the current RSS
  * (VmRSS from /proc/self/status), labeled "rss_kb", so a soak run can plot
  * it over time. Elsewhere, or if that file cannot be read, it is the peak
@@ -617,7 +708,7 @@ static void heartbeat(const hub_t *h, int64_t now_ns, const char *what)
 
     hub_log("%s: uptime=%llds pid=%d %s=%ld cpu=%.2fs clients=%d received=%llu "
             "appended=%llu append_failures=%llu rejected=%llu gaps=%llu lost=%llu "
-            "resets=%llu unpaired=%llu syncs=%llu sync_failures=%llu level=%s "
+            "resets=%llu unpaired=%llu syncs=%llu sync_failures=%llu pruned=%llu level=%s "
             "wet_hours=%s degraded=%s |%s",
             what, (long long)((now_ns - h->start_ns) / NS_PER_S), (int)getpid(),
             mem_label, mem_kb, cpu_s, connected_clients(h), h->received,
@@ -625,7 +716,7 @@ static void heartbeat(const hub_t *h, int64_t now_ns, const char *what)
             (unsigned long long)h->state.gaps, (unsigned long long)h->state.lost,
             (unsigned long long)h->state.resets,
             (unsigned long long)h->state.unpaired, h->syncs, h->sync_failures,
-            level, wet, degraded, sensors);
+            h->pruned, level, wet, degraded, sensors);
 }
 
 /* ---- startup ---- */
@@ -743,9 +834,10 @@ static int run_hub(const options_t *opts)
     hub_state_init(&h->state, opts->stale_s, h->start_ns);
 
     hub_log("starting: pid=%d commit=%s sock=%s log=%s sync_every=%.0fs "
-            "heartbeat=%.0fs stale=%.0fs max_clients=%d",
+            "heartbeat=%.0fs stale=%.0fs retain_days=%g max_clients=%d",
             (int)getpid(), HUB_COMMIT, opts->sock_path, opts->log_path,
-            opts->sync_s, opts->heartbeat_s, opts->stale_s, MAX_CLIENTS);
+            opts->sync_s, opts->heartbeat_s, opts->stale_s, opts->retain_days,
+            MAX_CLIENTS);
 
     applog_recovery_t rec;
     h->log = applog_open(opts->log_path, &rec);
@@ -755,6 +847,9 @@ static int run_hub(const options_t *opts)
     }
     hub_log("recovery: records_kept=%zu bytes_truncated=%zu", rec.records_ok,
             rec.bytes_truncated);
+
+    /* Retention runs before the hub listens, so no sample is being appended. */
+    prune_log(h);
 
     /* Listen only now that the log is ready for the samples. */
     h->listen_fd = open_listener(opts->sock_path);
@@ -782,6 +877,9 @@ static int run_hub(const options_t *opts)
         }
         if (next_heartbeat < next) {
             next = next_heartbeat;
+        }
+        if (h->next_prune_ns < next) {
+            next = h->next_prune_ns;
         }
         int64_t wait_ns = next - now;
         if (wait_ns < 0) {
@@ -831,6 +929,9 @@ static int run_hub(const options_t *opts)
         if (now >= next_sync) {
             sync_log(h);
             next_sync = now + sync_ns;
+        }
+        if (now >= h->next_prune_ns) {
+            prune_log(h);
         }
         if (now >= next_heartbeat) {
             heartbeat(h, now, "heartbeat");
