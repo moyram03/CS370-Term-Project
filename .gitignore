@@ -2,3 +2,4 @@ build/
 .DS_Store
 Dev1.zip
 *.log
+*.log.tmp
