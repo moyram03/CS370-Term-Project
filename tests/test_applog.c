@@ -390,6 +390,445 @@ static void test_small_cases(void)
     CHECK(errno == ENOENT);
 }
 
+/* ------------------------------------------------------ retention tests */
+
+#define DAY_MS  APPLOG_DAY_MS
+#define BASE_MS 1700000000000LL  /* the first record's time in these tests */
+
+static char tmp_path[300];  /* "<path>.tmp", the file applog_prune() uses */
+
+/* Like use_log(), but also points tmp_path at "<path>.tmp" and removes it. */
+static void use_prune_log(const char *name)
+{
+    use_log(name);
+    snprintf(tmp_path, sizeof tmp_path, "%s.tmp", path);
+    unlink(tmp_path);
+}
+
+static sample_t make_sample_at(uint32_t seq, int64_t ts)
+{
+    sample_t s = make_sample(seq);
+    s.timestamp_ms = ts;
+    return s;
+}
+
+/* Create a fresh log holding exactly these samples, in order. */
+static void write_samples(const sample_t *s, int n)
+{
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    for (int i = 0; i < n; i++)
+        CHECK(applog_append(log, &s[i]) == 0);
+    CHECK(applog_close(log) == 0);
+}
+
+/* Check that the log holds exactly these samples, in order, with every
+ * field equal and the reserved bytes zero. */
+static void check_samples(const sample_t *want, int n)
+{
+    collector_t c;
+    CHECK(read_back(&c) == 0);
+    CHECK(c.count == n);
+    for (int i = 0; i < n && i < c.count; i++) {
+        CHECK(same_sample(&c.samples[i], &want[i]));
+        for (size_t j = 0; j < sizeof c.samples[i].reserved; j++)
+            CHECK(c.samples[i].reserved[j] == 0);
+    }
+}
+
+/* Read up to `max` bytes of the file at `p`; returns the count, -1 on error. */
+static ssize_t slurp(const char *p, uint8_t *buf, size_t max)
+{
+    int fd = open(p, O_RDONLY);
+    if (fd < 0)
+        return -1;
+    ssize_t n = read(fd, buf, max);
+    close(fd);
+    return n;
+}
+
+static int exists(const char *p)
+{
+    struct stat st;
+    return lstat(p, &st) == 0;
+}
+
+static void test_prune_removes_old(void)
+{
+    use_prune_log("prune_old");
+    sample_t s[10];
+    for (int i = 0; i < 10; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * 4 * DAY_MS);  /* days 0..36 */
+    write_samples(s, 10);
+
+    /* "Now" is day 40, so the cutoff is day 10: records 0..2 are older. */
+    int64_t cutoff = BASE_MS + 40 * DAY_MS - APPLOG_RETENTION_DAYS * DAY_MS;
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr = { 99, 99 };
+    CHECK(applog_prune(log, cutoff, &pr) == 0);
+    CHECK(pr.records_kept == 7);
+    CHECK(pr.records_removed == 3);
+    CHECK(applog_close(log) == 0);
+
+    CHECK(file_size() == 7 * APPLOG_RECORD_SIZE);
+    check_samples(&s[3], 7);
+    CHECK(!exists(tmp_path));
+
+    /* The first record on disk is now s[3], with a valid magic and CRC. */
+    uint8_t rec[APPLOG_RECORD_SIZE];
+    CHECK(slurp(path, rec, sizeof rec) == (ssize_t)sizeof rec);
+    uint32_t magic, crc;
+    sample_t first;
+    memcpy(&magic, rec + 0, 4);
+    memcpy(&first, rec + 4, sizeof first);
+    memcpy(&crc, rec + 28, 4);
+    CHECK(magic == APPLOG_MAGIC);
+    CHECK(same_sample(&first, &s[3]));
+    CHECK(crc == ref_crc32(rec, 28));
+}
+
+static void test_prune_cutoff_boundary(void)
+{
+    use_prune_log("prune_edge");
+    int64_t cutoff = BASE_MS + 31 * DAY_MS;
+    sample_t s[3] = {
+        make_sample_at(0, cutoff - 1),
+        make_sample_at(1, cutoff),
+        make_sample_at(2, cutoff + 1),
+    };
+    write_samples(s, 3);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr;
+    CHECK(applog_prune(log, cutoff, &pr) == 0);
+    CHECK(pr.records_kept == 2);
+    CHECK(pr.records_removed == 1);
+    CHECK(applog_close(log) == 0);
+    check_samples(&s[1], 2);
+}
+
+static void test_prune_nothing_old(void)
+{
+    use_prune_log("prune_none");
+    sample_t s[4];
+    for (int i = 0; i < 4; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 4);
+
+    struct stat before, after;
+    uint8_t bytes_before[256], bytes_after[256];
+    CHECK(stat(path, &before) == 0);
+    ssize_t n_before = slurp(path, bytes_before, sizeof bytes_before);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr = { 99, 99 };
+    CHECK(applog_prune(log, BASE_MS, &pr) == 0);  /* every record is >= BASE_MS */
+    CHECK(pr.records_kept == 4);
+    CHECK(pr.records_removed == 0);
+    CHECK(applog_close(log) == 0);
+
+    CHECK(stat(path, &after) == 0);
+    CHECK(before.st_ino == after.st_ino);  /* not rewritten */
+    ssize_t n_after = slurp(path, bytes_after, sizeof bytes_after);
+    CHECK(n_before == 4 * APPLOG_RECORD_SIZE);
+    CHECK(n_after == n_before);
+    CHECK(memcmp(bytes_before, bytes_after, (size_t)n_before) == 0);
+    CHECK(!exists(tmp_path));
+}
+
+static void test_prune_everything_old(void)
+{
+    use_prune_log("prune_all");
+    sample_t s[5];
+    for (int i = 0; i < 5; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 5);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr;
+    CHECK(applog_prune(log, BASE_MS + 100 * DAY_MS, &pr) == 0);
+    CHECK(pr.records_kept == 0);
+    CHECK(pr.records_removed == 5);
+    CHECK(file_size() == 0);
+
+    sample_t fresh = make_sample_at(5, BASE_MS + 100 * DAY_MS);
+    CHECK(applog_append(log, &fresh) == 0);
+    CHECK(applog_close(log) == 0);
+
+    applog_recovery_t rec;
+    log = applog_open(path, &rec);
+    CHECK(log != NULL);
+    CHECK(rec.records_ok == 1);
+    CHECK(rec.bytes_truncated == 0);
+    CHECK(applog_close(log) == 0);
+    check_samples(&fresh, 1);
+}
+
+static void test_append_after_prune(void)
+{
+    use_prune_log("prune_append");
+    sample_t s[9];
+    for (int i = 0; i < 6; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);  /* days 0..5 */
+    write_samples(s, 6);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr;
+    CHECK(applog_prune(log, BASE_MS + 2 * DAY_MS, &pr) == 0);  /* drops days 0, 1 */
+    CHECK(pr.records_removed == 2);
+    for (int i = 6; i < 9; i++) {
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+        CHECK(applog_append(log, &s[i]) == 0);
+    }
+    CHECK(applog_close(log) == 0);
+
+    applog_recovery_t rec;
+    log = applog_open(path, &rec);
+    CHECK(log != NULL);
+    CHECK(rec.records_ok == 7);
+    CHECK(rec.bytes_truncated == 0);
+    CHECK(applog_close(log) == 0);
+    check_samples(&s[2], 7);
+}
+
+/* The wall clock can step backwards (no RTC on the Pi), so each record is
+ * judged on its own timestamp, not on its position in the file. */
+static void test_prune_out_of_order(void)
+{
+    use_prune_log("prune_order");
+    int64_t cutoff = BASE_MS + 30 * DAY_MS;
+    sample_t s[6] = {
+        make_sample_at(0, cutoff + 5 * DAY_MS),  /* keep */
+        make_sample_at(1, cutoff - 2 * DAY_MS),  /* drop */
+        make_sample_at(2, cutoff + 1 * DAY_MS),  /* keep */
+        make_sample_at(3, cutoff - 9 * DAY_MS),  /* drop */
+        make_sample_at(4, cutoff),               /* keep */
+        make_sample_at(5, cutoff - 1),           /* drop */
+    };
+    write_samples(s, 6);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr;
+    CHECK(applog_prune(log, cutoff, &pr) == 0);
+    CHECK(pr.records_kept == 3);
+    CHECK(pr.records_removed == 3);
+    CHECK(applog_close(log) == 0);
+
+    sample_t want[3] = { s[0], s[2], s[4] };
+    check_samples(want, 3);
+}
+
+/* Simulated power loss before the rename: the log is complete and a
+ * partial "<path>.tmp" is left behind. applog_open() deletes it. */
+static void test_prune_leftover_tmp_removed(void)
+{
+    use_prune_log("prune_leftover");
+    sample_t s[5];
+    for (int i = 0; i < 5; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 5);
+
+    /* A cut-off copy: one full record, then garbage. */
+    uint8_t partial[48];
+    CHECK(slurp(path, partial, APPLOG_RECORD_SIZE) == APPLOG_RECORD_SIZE);
+    memset(partial + APPLOG_RECORD_SIZE, 0x5A, sizeof partial - APPLOG_RECORD_SIZE);
+    int fd = open(tmp_path, O_WRONLY | O_CREAT | O_EXCL, 0644);
+    CHECK(fd >= 0);
+    CHECK(write(fd, partial, sizeof partial) == (ssize_t)sizeof partial);
+    close(fd);
+
+    applog_recovery_t rec;
+    applog_t *log = applog_open(path, &rec);
+    CHECK(log != NULL);
+    CHECK(!exists(tmp_path));
+    CHECK(rec.records_ok == 5);
+    CHECK(rec.bytes_truncated == 0);
+    check_samples(s, 5);
+
+    /* Retention works normally afterwards. */
+    applog_prune_t pr;
+    CHECK(applog_prune(log, BASE_MS + 2 * DAY_MS, &pr) == 0);
+    CHECK(pr.records_removed == 2);
+    CHECK(applog_close(log) == 0);
+    check_samples(&s[2], 3);
+}
+
+/* Simulated power loss after the rename, while the next record was being
+ * appended: the pruned log ends in a cut-off record. Normal recovery
+ * restores exactly the kept records. */
+static void test_prune_crash_after_rename(void)
+{
+    use_prune_log("prune_crash");
+    sample_t s[6];
+    for (int i = 0; i < 6; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 6);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr;
+    CHECK(applog_prune(log, BASE_MS + 3 * DAY_MS, &pr) == 0);
+    CHECK(pr.records_kept == 3);
+    CHECK(applog_close(log) == 0);
+    append_raw("partial-write", 13);
+
+    applog_recovery_t rec;
+    log = applog_open(path, &rec);
+    CHECK(log != NULL);
+    CHECK(rec.records_ok == 3);
+    CHECK(rec.bytes_truncated == 13);
+    CHECK(applog_close(log) == 0);
+    check_samples(&s[3], 3);
+}
+
+/* Damage that appears after open: retention removes nothing and leaves the
+ * file exactly as it was, for applog_open() to repair later. */
+static void test_prune_damaged_log(void)
+{
+    use_prune_log("prune_damaged");
+    sample_t s[6];
+    for (int i = 0; i < 6; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 6);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    poke(4 * APPLOG_RECORD_SIZE + 12, "X", 1);
+
+    uint8_t before[256], after[256];
+    ssize_t n_before = slurp(path, before, sizeof before);
+
+    applog_prune_t pr = { 99, 99 };
+    errno = 0;
+    CHECK(applog_prune(log, BASE_MS + 2 * DAY_MS, &pr) == -1);
+    CHECK(errno == EIO);
+    CHECK(pr.records_removed == 0);
+
+    ssize_t n_after = slurp(path, after, sizeof after);
+    CHECK(n_before == 6 * APPLOG_RECORD_SIZE);
+    CHECK(n_after == n_before);
+    CHECK(memcmp(before, after, (size_t)n_before) == 0);
+    CHECK(!exists(tmp_path));
+    CHECK(applog_close(log) == 0);
+}
+
+/* The disk fills up while the temp file is written (simulated with a
+ * file-size cap). The original log is untouched and still usable. */
+static void test_prune_disk_full(void)
+{
+    use_prune_log("prune_full");
+    sample_t s[7];
+    for (int i = 0; i < 6; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 6);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    uint8_t before[256], after[256];
+    ssize_t n_before = slurp(path, before, sizeof before);
+
+    struct rlimit old, cap;
+    CHECK(getrlimit(RLIMIT_FSIZE, &old) == 0);
+    cap = old;
+    cap.rlim_cur = APPLOG_RECORD_SIZE + 8;  /* the temp file needs 3 records */
+    signal(SIGXFSZ, SIG_IGN);
+    CHECK(setrlimit(RLIMIT_FSIZE, &cap) == 0);
+
+    applog_prune_t pr = { 99, 99 };
+    errno = 0;
+    CHECK(applog_prune(log, BASE_MS + 3 * DAY_MS, &pr) == -1);
+    CHECK(errno == EFBIG);
+    CHECK(pr.records_removed == 0);
+
+    CHECK(setrlimit(RLIMIT_FSIZE, &old) == 0);
+    signal(SIGXFSZ, SIG_DFL);
+
+    ssize_t n_after = slurp(path, after, sizeof after);
+    CHECK(n_after == n_before);
+    CHECK(memcmp(before, after, (size_t)n_before) == 0);
+    CHECK(!exists(tmp_path));
+
+    s[6] = make_sample_at(6, BASE_MS + 6 * DAY_MS);
+    CHECK(applog_append(log, &s[6]) == 0);
+    CHECK(applog_close(log) == 0);
+    check_samples(s, 7);
+}
+
+/* Something else already has the temp file's name: prune must not
+ * overwrite or delete it, and must leave the log alone. */
+static void test_prune_tmp_name_taken(void)
+{
+    use_prune_log("prune_taken");
+    sample_t s[5];
+    for (int i = 0; i < 4; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 4);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+
+    static const char other[] = "someone else's file";
+    int fd = open(tmp_path, O_WRONLY | O_CREAT | O_EXCL, 0644);
+    CHECK(fd >= 0);
+    CHECK(write(fd, other, sizeof other) == (ssize_t)sizeof other);
+    close(fd);
+
+    uint8_t before[256], after[256];
+    ssize_t n_before = slurp(path, before, sizeof before);
+
+    applog_prune_t pr = { 99, 99 };
+    errno = 0;
+    CHECK(applog_prune(log, BASE_MS + 2 * DAY_MS, &pr) == -1);
+    CHECK(errno == EEXIST);
+    CHECK(pr.records_removed == 0);
+
+    uint8_t tmp_bytes[64];
+    CHECK(slurp(tmp_path, tmp_bytes, sizeof tmp_bytes) == (ssize_t)sizeof other);
+    CHECK(memcmp(tmp_bytes, other, sizeof other) == 0);
+    ssize_t n_after = slurp(path, after, sizeof after);
+    CHECK(n_after == n_before);
+    CHECK(memcmp(before, after, (size_t)n_before) == 0);
+
+    s[4] = make_sample_at(4, BASE_MS + 4 * DAY_MS);
+    CHECK(applog_append(log, &s[4]) == 0);
+    CHECK(applog_close(log) == 0);
+    check_samples(s, 5);
+    unlink(tmp_path);
+}
+
+static void test_prune_result_and_handle(void)
+{
+    use_prune_log("prune_handle");
+    sample_t s[8];
+    for (int i = 0; i < 8; i++)
+        s[i] = make_sample_at((uint32_t)i, BASE_MS + i * DAY_MS);
+    write_samples(s, 8);
+
+    applog_t *log = applog_open(path, NULL);
+    CHECK(log != NULL);
+    applog_prune_t pr;
+    CHECK(applog_prune(log, BASE_MS + 5 * DAY_MS, &pr) == 0);
+    CHECK(pr.records_kept == 3);
+    CHECK(pr.records_removed == 5);
+    CHECK(applog_prune(log, BASE_MS + 5 * DAY_MS, NULL) == 0);  /* NULL result, nothing left to remove */
+    CHECK(applog_sync(log) == 0);
+    CHECK(applog_close(log) == 0);
+
+    applog_recovery_t rec;
+    log = applog_open(path, &rec);
+    CHECK(log != NULL);
+    CHECK(rec.records_ok == pr.records_kept);
+    CHECK(rec.bytes_truncated == 0);
+    CHECK(applog_close(log) == 0);
+    check_samples(&s[5], 3);
+}
+
 /* ----------------------------------------------------------------- main */
 
 #define RUN(test)                                    \
@@ -421,6 +860,18 @@ int main(void)
     RUN(test_read_all_missing_file);
     RUN(test_read_all_leaves_damage_alone);
     RUN(test_small_cases);
+    RUN(test_prune_removes_old);
+    RUN(test_prune_cutoff_boundary);
+    RUN(test_prune_nothing_old);
+    RUN(test_prune_everything_old);
+    RUN(test_append_after_prune);
+    RUN(test_prune_out_of_order);
+    RUN(test_prune_leftover_tmp_removed);
+    RUN(test_prune_crash_after_rename);
+    RUN(test_prune_damaged_log);
+    RUN(test_prune_disk_full);
+    RUN(test_prune_tmp_name_taken);
+    RUN(test_prune_result_and_handle);
 
     /* Clean up every log file the tests created, then the directory. */
     static const char *names[] = {
@@ -429,6 +880,14 @@ int main(void)
     };
     for (size_t i = 0; i < sizeof names / sizeof names[0]; i++) {
         use_log(names[i]);
+    }
+    static const char *prune_names[] = {
+        "prune_old", "prune_edge", "prune_none", "prune_all", "prune_append",
+        "prune_order", "prune_leftover", "prune_crash", "prune_damaged",
+        "prune_full", "prune_taken", "prune_handle",
+    };
+    for (size_t i = 0; i < sizeof prune_names / sizeof prune_names[0]; i++) {
+        use_prune_log(prune_names[i]);  /* removes the log and its .tmp */
     }
     rmdir(tmpdir);
 

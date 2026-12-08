@@ -77,4 +77,44 @@ int applog_close(applog_t *log);
 typedef int (*applog_visit_fn)(const sample_t *sample, void *ctx);
 int applog_read_all(const char *path, applog_visit_fn visit, void *ctx);
 
+/*
+ * Retention. Readings are kept APPLOG_RETENTION_DAYS days; the caller
+ * computes cutoff_ms = now_ms - APPLOG_RETENTION_DAYS * APPLOG_DAY_MS and
+ * passes it to applog_prune(). applog never reads the clock itself.
+ */
+#define APPLOG_RETENTION_DAYS 30
+#define APPLOG_DAY_MS (24LL * 60 * 60 * 1000)
+
+/* What applog_prune() did. */
+typedef struct {
+    size_t records_kept;     /* records left in the log */
+    size_t records_removed;  /* records older than the cutoff that were removed */
+} applog_prune_t;
+
+/*
+ * Remove every record with timestamp_ms < cutoff_ms. Records at or after
+ * the cutoff are kept, in their original order. Each record is compared on
+ * its own, so out-of-order timestamps are handled. If nothing is older
+ * than the cutoff, the file is not touched.
+ *
+ * How it works: fsync the log, copy the kept records into "<path>.tmp"
+ * (created with O_EXCL, so another file is never overwritten), fsync it,
+ * rename() it over the log, then fsync the directory. A power cut at any
+ * point leaves either the complete old log or the complete new one at
+ * `path`; a leftover "<path>.tmp" is deleted by the next applog_open().
+ *
+ * Call it from the process that appends; it must not run at the same time
+ * as applog_append() on the same log. If the log has been damaged since it
+ * was opened, nothing is removed and -1 is returned with errno EIO (the
+ * next applog_open() repairs it).
+ *
+ * Returns 0 on success, or -1 with errno set:
+ *   - records_removed == 0: the original log is unchanged.
+ *   - records_removed > 0: the prune took effect but the directory fsync
+ *     failed afterwards. The log is valid either way; after a power cut it
+ *     may still be the old, complete file.
+ * After any return the handle is still usable. `result` may be NULL.
+ */
+int applog_prune(applog_t *log, int64_t cutoff_ms, applog_prune_t *result);
+
 #endif /* APPLOG_H */
