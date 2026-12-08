@@ -29,6 +29,12 @@ HUB_COMMIT := $(shell git describe --always --dirty 2>/dev/null)
 ifeq ($(HUB_COMMIT),)
 HUB_COMMIT := unknown
 endif
+SUP_TEST_SRC = tests/test_supervisor.c src/supervisor/policy.c
+SUP_TEST_DEP = src/supervisor/policy.h
+SUP_SRC    = src/supervisor/supervisor.c src/supervisor/policy.c src/hub/hub_state.c \
+             src/common/ipc.c src/common/logtime.c
+SUP_DEP    = src/supervisor/policy.h src/hub/hub_state.h src/common/ipc.h \
+             src/common/logtime.h src/common/sample.h
 READER_SRC  = src/sensors/ds18b20_reader.c src/sensors/ds18b20.c src/common/ipc.c src/common/logtime.c
 READER_DEP  = src/sensors/ds18b20.h src/common/ipc.h src/common/logtime.h src/common/sample.h
 SI_READER_SRC = src/sensors/si7021_reader.c src/sensors/si7021_i2c.c src/sensors/si7021.c \
@@ -43,29 +49,32 @@ MOLDDET_DEP = src/store/applog.h src/analysis/mold.h src/sensors/ds18b20.h \
 .PHONY: all test asan clean FORCE
 
 all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
-    $(BUILD)/test_hub $(BUILD)/ds18b20_reader $(BUILD)/hub
+    $(BUILD)/test_hub $(BUILD)/test_supervisor $(BUILD)/ds18b20_reader $(BUILD)/hub \
+    $(BUILD)/supervisor
 
 # Build and run all tests. All always run, so a failure in one does not
 # hide the others; the target fails if any failed.
 test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
-    $(BUILD)/test_hub
+    $(BUILD)/test_hub $(BUILD)/test_supervisor
 	@status=0; \
 	./$(BUILD)/test_applog || status=1; \
 	./$(BUILD)/test_mold || status=1; \
 	./$(BUILD)/test_sensors || status=1; \
 	./$(BUILD)/test_ipc || status=1; \
 	./$(BUILD)/test_hub || status=1; \
+	./$(BUILD)/test_supervisor || status=1; \
 	exit $$status
 
 # Build all tests with AddressSanitizer and UBSan, then run them.
 asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors $(ASAN)/test_ipc \
-    $(ASAN)/test_hub
+    $(ASAN)/test_hub $(ASAN)/test_supervisor
 	@status=0; \
 	./$(ASAN)/test_applog || status=1; \
 	./$(ASAN)/test_mold || status=1; \
 	./$(ASAN)/test_sensors || status=1; \
 	./$(ASAN)/test_ipc || status=1; \
 	./$(ASAN)/test_hub || status=1; \
+	./$(ASAN)/test_supervisor || status=1; \
 	exit $$status
 
 $(BUILD)/test_applog: $(APPLOG_SRC) $(APPLOG_DEP) | $(BUILD)
@@ -81,6 +90,14 @@ $(BUILD)/test_ipc: $(IPC_SRC) $(IPC_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 $(BUILD)/test_hub: $(HUB_TEST_SRC) $(HUB_TEST_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
+$(BUILD)/test_supervisor: $(SUP_TEST_SRC) $(SUP_TEST_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
+# The supervisor process. It reuses the hub's tested /proc parser, so it
+# links hub_state.c (and needs -lm for it).
+$(BUILD)/supervisor: $(SUP_SRC) $(SUP_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
 
 # The hub process.
@@ -119,6 +136,9 @@ $(ASAN)/test_ipc: $(IPC_SRC) $(IPC_DEP) | $(ASAN)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^)
 
 $(ASAN)/test_hub: $(HUB_TEST_SRC) $(HUB_TEST_DEP) | $(ASAN)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^) -lm
+
+$(ASAN)/test_supervisor: $(SUP_TEST_SRC) $(SUP_TEST_DEP) | $(ASAN)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^) -lm
 
 $(BUILD) $(ASAN):
