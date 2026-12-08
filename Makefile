@@ -47,13 +47,21 @@ MOLDDET_DEP = src/store/applog.h src/analysis/mold.h src/sensors/ds18b20.h \
               src/sensors/si7021.h src/sensors/si7021_i2c.h src/common/sample.h
 BSTATS_SRC = tests/test_bench_stats.c bench/bench_stats.c
 BSTATS_DEP = bench/bench_stats.h
+BENCH_SRC  = bench/bench_applog.c bench/bench_stats.c src/store/applog.c
+BENCH_DEP  = bench/bench_stats.h src/store/applog.h src/common/sample.h
 
 .PHONY: all test asan clean FORCE
 
 all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
     $(BUILD)/test_hub $(BUILD)/test_supervisor $(BUILD)/ds18b20_reader $(BUILD)/hub \
     $(BUILD)/supervisor
-all: $(BUILD)/test_bench_stats
+all: $(BUILD)/test_bench_stats $(BUILD)/bench_applog
+
+# Storage benchmark (not part of `make test`). Pass options with
+# BENCH_ARGS, e.g. make bench BENCH_ARGS="--quick".
+.PHONY: bench
+bench: $(BUILD)/bench_applog
+	./$(BUILD)/bench_applog $(BENCH_ARGS)
 
 # Build and run all tests. All always run, so a failure in one does not
 # hide the others; the target fails if any failed.
@@ -102,6 +110,10 @@ $(BUILD)/test_supervisor: $(SUP_TEST_SRC) $(SUP_TEST_DEP) | $(BUILD)
 
 # Unit test for the storage benchmark's statistics helper.
 $(BUILD)/test_bench_stats: $(BSTATS_SRC) $(BSTATS_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
+
+# The storage benchmark. Same CFLAGS as the hub, so timings match the real build.
+$(BUILD)/bench_applog: $(BENCH_SRC) $(BENCH_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 # The supervisor process. It reuses the hub's tested /proc parser, so it
