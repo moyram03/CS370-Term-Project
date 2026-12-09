@@ -9,13 +9,16 @@ The repository contains a problem memo (`README.md`), a design document (`DESIGN
 ## Build and test
 
 ```
-make test    # build and run all tests (build/test_applog, test_mold, test_sensors, test_ipc, test_hub, test_supervisor)
+make test    # build and run all tests (build/test_applog, test_mold, test_sensors, test_ipc, test_hub, test_supervisor, test_bench_stats)
 make asan    # same tests under AddressSanitizer + UBSan (build/asan/); does not run on the Pi kernel
-make         # build only (also builds build/ds18b20_reader, build/hub and build/supervisor, and build/si7021_reader and build/molddet on Linux)
+make         # build only (also builds build/ds18b20_reader, build/hub, build/supervisor and build/bench_applog, and build/si7021_reader and build/molddet on Linux)
+make bench   # build and run the storage benchmark (not part of make test); options via BENCH_ARGS="--quick"
 make clean   # remove build/
 ```
 
-The Makefile compiles with `gcc -std=c17 -Wall -Wextra -Werror`, so any warning fails the build. Build output goes to `build/`, which is git-ignored. `make test` runs every test binary even if an earlier one fails, and fails if any did. The storage, mold, and DS18B20 parser tests are wired up so far; add targets for the other components as their code lands. On the Pi, run `valgrind --error-exitcode=1 --leak-check=full -q build/<test>` on the six test binaries (`test_applog`, `test_mold`, `test_sensors`, `test_ipc`, `test_hub`, `test_supervisor`) instead of `make asan`.
+The Makefile compiles with `gcc -std=c17 -Wall -Wextra -Werror`, so any warning fails the build. Build output goes to `build/`, which is git-ignored. `make test` runs every test binary even if an earlier one fails, and fails if any did. The storage, mold, and DS18B20 parser tests are wired up so far; add targets for the other components as their code lands. On the Pi, run `valgrind --error-exitcode=1 --leak-check=full -q build/<test>` on the seven test binaries (`test_applog`, `test_mold`, `test_sensors`, `test_ipc`, `test_hub`, `test_supervisor`, `test_bench_stats`) instead of `make asan`.
+
+On denver, `gcc` on the default `PATH` may be the system GCC 11, while GCC 15.2 is in `/usr/local/gcc/15.2.0`. Build everything with one compiler: `export PATH=/usr/local/gcc/15.2.0/bin:$PATH LD_LIBRARY_PATH=/usr/local/gcc/15.2.0/lib64`, then `make clean` before switching. Otherwise old `build/asan/` binaries linked against GCC 15's `libasan.so.8` fail to start.
 
 `DESIGN.md` is the source of truth for architecture and requirements; where it differs from `README.md` (e.g. mechanism choices), follow `DESIGN.md`.
 
@@ -42,6 +45,9 @@ Implemented:
 - `src/store/applog.{c,h}` — append-only log and recovery (Mechanism D)
 - `tests/test_applog.c` — storage tests (append/read-back, record layout, recovery, partial writes, `read_all`)
 - `Makefile`, `.gitignore` (ignores `build/` and `*.log`)
+- `bench/bench_stats.{c,h}` — benchmark statistics: `stats_compute` (n, min, max, mean, and nearest-rank median, p95, p99 on a sorted copy; overflow-safe rank and allocation size), `stats_print_header`/`stats_print_row` (microseconds)
+- `tests/test_bench_stats.c` — tests for the statistics helper (known inputs, n = 0 and 1, unsorted input left alone, rank against the simple formula, `SIZE_MAX` cases, allocation overflow)
+- `bench/bench_applog.c` — the storage benchmark (`build/bench_applog`; see "Storage benchmark" below)
 
 Rishab's sessions write these:
 
@@ -83,6 +89,30 @@ Rishab's sessions write these:
 - `applog_read_all()` callbacks return 0 to continue or 1 to stop; it returns 0 (read everything), 1 (stopped early), or -1 (I/O error), and never modifies the file.
 - `applog_prune(log, cutoff_ms, &result)` is the 30-day retention. It removes every record with `timestamp_ms < cutoff_ms`, judging each record on its own, so out-of-order timestamps are handled. The caller computes `cutoff_ms = now_ms - APPLOG_RETENTION_DAYS * APPLOG_DAY_MS`; applog never reads the clock. Steps: fsync the log, CRC-check every record (if the log was damaged since open, -1/`EIO` and nothing is removed), copy the kept records as raw bytes to `<path>.tmp` (created with `O_EXCL`, so `EEXIST` if the name is taken and nothing is overwritten), fsync it, `rename()` it over the log, switch the handle to the new file, fsync the directory. If nothing is old, the file is not touched. On -1 with `records_removed == 0` the log is unchanged; on -1 with `records_removed > 0` only the directory fsync failed, and the log is valid either way. The handle is usable after any return. `applog_open()` deletes a leftover `<path>.tmp` (a power cut before the rename). Must not run at the same time as `applog_append()` on the same log.
 - Retention integration: done in the hub (see `src/hub/hub.c` above): prune at startup and then every 24 h (monotonic), skipped when the wall clock looks unset (before 2025-01-01), since the Pi has no RTC. Not done in `molddet`.
+
+## Storage benchmark (`bench/bench_applog.c`)
+
+Measures the public `applog` API only (nothing in `src/` is changed or called besides `applog.h`). Built with the same `CFLAGS` as the hub (no `-O`), so the numbers match the real build. Run with `make bench` or `build/bench_applog [options]`.
+
+What it measures, first idle and then with CPU load (the same experiments, then idle-vs-load tables with the ratio):
+
+1. **Append only:** each `applog_append` (data only in the OS cache; the sync in `applog_close` is untimed).
+2. **fsync after every record:** append, fsync, and append + fsync per record.
+3. **fsync after every `--batch` records** (default 30, which is the design: 3 samples every 30 s, fsync every 5 min). The records left in a final partial batch get one more fsync, timed and counted, so both fsync runs end with everything on disk.
+4. **Recovery after a SIMULATED incomplete write** for 10,000 and 259,200 records (30 days): append one more record, `truncate()` the file 16 bytes short, and time `applog_open()` (scan, CRC checks, ftruncate, fsyncs). This is **not a real power outage**: it only reproduces a record cut off at the end of the file. The page cache is warm.
+
+Every experiment reports n, min, median, mean, p95, p99 and max (nearest rank, microseconds), plus total time, cost per record and records/s. After each experiment, untimed, it checks the file size, the record count and every field of every record against what was written (`make_sample(i)`, reserved bytes zero); for recovery it also checks `records_ok == K` and `bytes_truncated == 16` on every repetition. Any mismatch exits 1 and names the first bad record.
+
+Options: `--dir DIR` (parent of the temp folder; default `$TMPDIR`, then `/tmp`), `-n N` (records per experiment, default 990), `--batch B` (30), `--load-workers W` (1), `--recover-reps R` (repetitions per recovery size, default 10; use 100 for meaningful p95/p99, since with 10 they equal the max), `--quick` (`-n 120`, 3 reps, 10,000 records only; explicit flags win), `--keep` (leave the temp folder), `--hold S` (testing aid), `--help`. Exit status: 0 success, 1 a failure (including a verification mismatch), 2 bad arguments or a safety refusal, 128+signal if stopped by SIGINT/SIGTERM. A default run takes about 13 s on denver.
+
+Safety rules:
+
+- **Temp files only**, in a fresh `mkdtemp()` folder `<dir>/applog_bench.XXXXXX` whose path is printed at startup. There is no option to name a log, so a real log is never opened. Each experiment deletes its file (and checks it is gone) before the next starts, so only one exists at a time; the startup free-space check (2x the largest file) depends on that. The folder is removed on normal exit, errors and SIGINT/SIGTERM, but **not after `kill -9`**: delete it by hand.
+- **CPU load:** forked busy loops with no file I/O, 1 by default; on a host whose name starts with `denver` (a shared server) more than 1 is refused (exit 2), and never more than the online CPUs. They exist only during the loaded run and are killed and reaped on every exit path; on Linux `PR_SET_PDEATHSIG(SIGKILL)` also kills them if the benchmark is killed with `kill -9`.
+- **Soak test:** never run the benchmark on the Pi while the soak test is running; run it before or after. As a precaution it refuses to start (exit 2) if a process of the same user named `hub`, `molddet`, `ds18b20_reader`, `si7021_reader` or `supervisor` is running. That is checked once, at startup, by name, for the same user only, so it is not a guarantee.
+- **Filesystem:** the real type is read from `/proc/self/mountinfo` (with the `statfs` magic as a cross-check) and printed; it warns on `tmpfs`/`ramfs` (fsync does nothing) and NFS/CIFS (fsync measures the network). On denver use `/tmp` (local ext4), not the home or repo folder (NFS). On the Pi, `--dir ~` and check the reported filesystem.
+
+Limitations: warm page cache only (cold reads need root to drop caches); the incomplete write is simulated, not a power cut; one load worker on a 20-CPU denver causes little contention, so the loaded numbers there mostly show noise; denver's disk is shared, so fsync times vary between runs (run it a few times); the experiments always run in the same order with no warm-up; no `-O` flag, like the real build.
 
 ## Failure modes to handle
 
