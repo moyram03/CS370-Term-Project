@@ -45,17 +45,28 @@ MOLDDET_SRC = src/app/molddet.c src/store/applog.c src/analysis/mold.c \
               src/sensors/ds18b20.c src/sensors/si7021.c src/sensors/si7021_i2c.c
 MOLDDET_DEP = src/store/applog.h src/analysis/mold.h src/sensors/ds18b20.h \
               src/sensors/si7021.h src/sensors/si7021_i2c.h src/common/sample.h
+BSTATS_SRC = tests/test_bench_stats.c bench/bench_stats.c
+BSTATS_DEP = bench/bench_stats.h
+BENCH_SRC  = bench/bench_applog.c bench/bench_stats.c src/store/applog.c
+BENCH_DEP  = bench/bench_stats.h src/store/applog.h src/common/sample.h
 
 .PHONY: all test asan clean FORCE
 
 all: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
     $(BUILD)/test_hub $(BUILD)/test_supervisor $(BUILD)/ds18b20_reader $(BUILD)/hub \
     $(BUILD)/supervisor
+all: $(BUILD)/test_bench_stats $(BUILD)/bench_applog
+
+# Storage benchmark (not part of `make test`). Pass options with
+# BENCH_ARGS, e.g. make bench BENCH_ARGS="--quick".
+.PHONY: bench
+bench: $(BUILD)/bench_applog
+	./$(BUILD)/bench_applog $(BENCH_ARGS)
 
 # Build and run all tests. All always run, so a failure in one does not
 # hide the others; the target fails if any failed.
 test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/test_ipc \
-    $(BUILD)/test_hub $(BUILD)/test_supervisor
+    $(BUILD)/test_hub $(BUILD)/test_supervisor $(BUILD)/test_bench_stats
 	@status=0; \
 	./$(BUILD)/test_applog || status=1; \
 	./$(BUILD)/test_mold || status=1; \
@@ -63,11 +74,12 @@ test: $(BUILD)/test_applog $(BUILD)/test_mold $(BUILD)/test_sensors $(BUILD)/tes
 	./$(BUILD)/test_ipc || status=1; \
 	./$(BUILD)/test_hub || status=1; \
 	./$(BUILD)/test_supervisor || status=1; \
+	./$(BUILD)/test_bench_stats || status=1; \
 	exit $$status
 
 # Build all tests with AddressSanitizer and UBSan, then run them.
 asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors $(ASAN)/test_ipc \
-    $(ASAN)/test_hub $(ASAN)/test_supervisor
+    $(ASAN)/test_hub $(ASAN)/test_supervisor $(ASAN)/test_bench_stats
 	@status=0; \
 	./$(ASAN)/test_applog || status=1; \
 	./$(ASAN)/test_mold || status=1; \
@@ -75,6 +87,7 @@ asan: $(ASAN)/test_applog $(ASAN)/test_mold $(ASAN)/test_sensors $(ASAN)/test_ip
 	./$(ASAN)/test_ipc || status=1; \
 	./$(ASAN)/test_hub || status=1; \
 	./$(ASAN)/test_supervisor || status=1; \
+	./$(ASAN)/test_bench_stats || status=1; \
 	exit $$status
 
 $(BUILD)/test_applog: $(APPLOG_SRC) $(APPLOG_DEP) | $(BUILD)
@@ -94,6 +107,14 @@ $(BUILD)/test_hub: $(HUB_TEST_SRC) $(HUB_TEST_DEP) | $(BUILD)
 
 $(BUILD)/test_supervisor: $(SUP_TEST_SRC) $(SUP_TEST_DEP) | $(BUILD)
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) -lm
+
+# Unit test for the storage benchmark's statistics helper.
+$(BUILD)/test_bench_stats: $(BSTATS_SRC) $(BSTATS_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
+
+# The storage benchmark. Same CFLAGS as the hub, so timings match the real build.
+$(BUILD)/bench_applog: $(BENCH_SRC) $(BENCH_DEP) | $(BUILD)
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^)
 
 # The supervisor process. It reuses the hub's tested /proc parser, so it
 # links hub_state.c (and needs -lm for it).
@@ -140,6 +161,9 @@ $(ASAN)/test_hub: $(HUB_TEST_SRC) $(HUB_TEST_DEP) | $(ASAN)
 
 $(ASAN)/test_supervisor: $(SUP_TEST_SRC) $(SUP_TEST_DEP) | $(ASAN)
 	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^) -lm
+
+$(ASAN)/test_bench_stats: $(BSTATS_SRC) $(BSTATS_DEP) | $(ASAN)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o $@ $(filter %.c,$^)
 
 $(BUILD) $(ASAN):
 	mkdir -p $@
