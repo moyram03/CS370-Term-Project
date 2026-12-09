@@ -8,7 +8,9 @@
  * latency, and fsync after every record compared with fsync after every
  * --batch records, first idle and then with --load-workers busy-loop
  * processes running (1 by default, and never more than 1 on denver).
- * Recovery is added in a later stage.
+ * Then recovery time after a SIMULATED incomplete write (the file is
+ * truncated mid-record; this is not a real power outage), idle and loaded,
+ * with the recovered records checked.
  *
  * Each experiment writes a fresh log in the temp folder, checks afterwards
  * (untimed) that every stored record matches what was written, then
@@ -930,6 +932,230 @@ static int run_measurements(const char *tmpdir, const char *cond, size_t n, size
     return 0;
 }
 
+/* ------------------------------------------------------------ recovery */
+
+/*
+ * Recovery time after a SIMULATED incomplete write. This is not a real
+ * power outage: a complete record is appended and then the file is
+ * truncated 16 bytes short with truncate(), leaving half a record at the
+ * end, which is what a write cut off mid-record looks like on disk. A real
+ * power cut can also lose cached data or damage other blocks; that is not
+ * tested here. The page cache is warm (the file was just written), so this
+ * measures the scan, CRC checks, ftruncate and fsyncs in applog_open(), not
+ * cold reads from the disk; dropping the cache needs root.
+ */
+
+#define RECOVER_CUT_BYTES 16  /* half a record is left at the end */
+#define MAX_RECOVER_SIZES 8
+
+typedef struct {
+    size_t  k;       /* good records in the log */
+    stats_t open;    /* applog_open() time, recovery included */
+} rec_result_t;
+
+/* Build a clean log of records 0..k-1 at `path` (untimed). */
+static int build_log(const char *path, size_t k)
+{
+    applog_recovery_t rec;
+    applog_t *log = applog_open(path, &rec);
+    if (log == NULL) {
+        fprintf(stderr, "bench_applog: applog_open %s: %s\n", path, strerror(errno));
+        return -1;
+    }
+    for (size_t i = 0; i < k; i++) {
+        sample_t s;
+        make_sample(i, &s);
+        if (applog_append(log, &s) != 0) {
+            fprintf(stderr, "bench_applog: build append %zu: %s\n", i, strerror(errno));
+            applog_close(log);
+            return -1;
+        }
+    }
+    if (applog_close(log) != 0) {
+        fprintf(stderr, "bench_applog: build close: %s\n", strerror(errno));
+        return -1;
+    }
+    return 0;
+}
+
+/* Append record k to the clean log of k records, then cut the file
+ * RECOVER_CUT_BYTES short, so it ends in an incomplete record (untimed). */
+static int simulate_cut(const char *path, size_t k)
+{
+    applog_recovery_t rec;
+    applog_t *log = applog_open(path, &rec);
+    if (log == NULL) {
+        fprintf(stderr, "bench_applog: applog_open %s: %s\n", path, strerror(errno));
+        return -1;
+    }
+    if (rec.records_ok != k || rec.bytes_truncated != 0) {
+        fprintf(stderr, "bench_applog: log was not clean before the cut "
+                        "(%zu records, %zu bytes truncated)\n",
+                rec.records_ok, rec.bytes_truncated);
+        applog_close(log);
+        return -1;
+    }
+    sample_t s;
+    make_sample(k, &s);
+    if (applog_append(log, &s) != 0) {
+        fprintf(stderr, "bench_applog: append before cut: %s\n", strerror(errno));
+        applog_close(log);
+        return -1;
+    }
+    if (applog_close(log) != 0) {
+        fprintf(stderr, "bench_applog: close before cut: %s\n", strerror(errno));
+        return -1;
+    }
+
+    off_t cut = (off_t)((uint64_t)(k + 1) * APPLOG_RECORD_SIZE - RECOVER_CUT_BYTES);
+    if (truncate(path, cut) != 0) {
+        fprintf(stderr, "bench_applog: truncate: %s\n", strerror(errno));
+        return -1;
+    }
+    struct stat st;
+    if (stat(path, &st) != 0 || st.st_size != cut) {
+        fprintf(stderr, "bench_applog: file is not %lld bytes after the cut\n", (long long)cut);
+        return -1;
+    }
+    return 0;
+}
+
+/*
+ * For one log size k: build the log, then `reps` times cut it, time
+ * applog_open(), and check (untimed) the recovery report, the file size,
+ * and every recovered record. The file is deleted before returning, on
+ * every path. Returns EXP_OK, EXP_FAIL, or EXP_STOPPED.
+ */
+static exp_rc_t run_recovery_size(const char *tmpdir, size_t k, size_t reps, rec_result_t *r)
+{
+    memset(r, 0, sizeof *r);
+    r->k = k;
+
+    char path[PATH_MAX];
+    int len = snprintf(path, sizeof path, "%s/recover_%zu.log", tmpdir, k);
+    if (len < 0 || (size_t)len >= sizeof path) {
+        fprintf(stderr, "bench_applog: recovery path too long\n");
+        return EXP_FAIL;
+    }
+    struct stat st;
+    if (lstat(path, &st) == 0 || errno != ENOENT) {
+        fprintf(stderr, "bench_applog: %s already exists; refusing to reuse it\n", path);
+        return EXP_FAIL;
+    }
+
+    uint64_t *open_ns = calloc(reps + 1, sizeof *open_ns);
+    if (open_ns == NULL) {
+        fprintf(stderr, "bench_applog: out of memory\n");
+        return EXP_FAIL;
+    }
+
+    exp_rc_t rc = EXP_OK;
+    if (build_log(path, k) != 0) {
+        rc = EXP_FAIL;
+    }
+
+    size_t done = 0;
+    for (size_t rep = 0; rc == EXP_OK && rep < reps; rep++) {
+        if (stop_signal != 0) {
+            rc = EXP_STOPPED;
+            break;
+        }
+        if (simulate_cut(path, k) != 0) {
+            rc = EXP_FAIL;
+            break;
+        }
+
+        applog_recovery_t rec;
+        uint64_t t0 = now_ns();
+        applog_t *log = applog_open(path, &rec);
+        uint64_t t1 = now_ns();
+        if (log == NULL) {
+            fprintf(stderr, "bench_applog: recovery open: %s\n", strerror(errno));
+            rc = EXP_FAIL;
+            break;
+        }
+        if (applog_close(log) != 0) {
+            fprintf(stderr, "bench_applog: close after recovery: %s\n", strerror(errno));
+            rc = EXP_FAIL;
+            break;
+        }
+        open_ns[rep] = t1 - t0;
+        done = rep + 1;
+
+        /* Untimed checks: the report, then the size and contents. */
+        if (rec.records_ok != k) {
+            fprintf(stderr, "bench_applog: recovery rep %zu kept %zu records, expected %zu\n",
+                    rep, rec.records_ok, k);
+            rc = EXP_FAIL;
+            break;
+        }
+        if (rec.bytes_truncated != APPLOG_RECORD_SIZE - RECOVER_CUT_BYTES) {
+            fprintf(stderr, "bench_applog: recovery rep %zu truncated %zu bytes, expected %d\n",
+                    rep, rec.bytes_truncated, APPLOG_RECORD_SIZE - RECOVER_CUT_BYTES);
+            rc = EXP_FAIL;
+            break;
+        }
+        if (verify_log(path, k) != 0) {
+            fprintf(stderr, "bench_applog: recovery rep %zu: recovered contents are wrong\n", rep);
+            rc = EXP_FAIL;
+            break;
+        }
+    }
+    if (rc == EXP_OK && stop_signal != 0) {
+        rc = EXP_STOPPED;
+    }
+    if (rc == EXP_OK && stats_compute(open_ns, done, &r->open) != 0) {
+        fprintf(stderr, "bench_applog: stats: %s\n", strerror(errno));
+        rc = EXP_FAIL;
+    }
+
+    /* Delete this size's log before the next size is built. */
+    if (lstat(path, &st) == 0) {
+        if (delete_log(path) != 0 && rc == EXP_OK) {
+            rc = EXP_FAIL;
+        }
+    }
+    free(open_ns);
+    return rc;
+}
+
+/* Every recovery size for one condition. Returns 0, 1, or 2 (signal). */
+static int run_recovery(const char *tmpdir, const char *cond, const size_t *sizes,
+                        size_t count, size_t reps, rec_result_t out[])
+{
+    printf("\n--- %s: recovery after a SIMULATED incomplete write ---\n", cond);
+    printf("(file truncated mid-record, %d of %d bytes of the last record left;\n"
+           " NOT a real power outage; warm page cache)\n",
+           APPLOG_RECORD_SIZE - RECOVER_CUT_BYTES, APPLOG_RECORD_SIZE);
+    fflush(stdout);
+    for (size_t i = 0; i < count; i++) {
+        exp_rc_t rc = run_recovery_size(tmpdir, sizes[i], reps, &out[i]);
+        if (rc != EXP_OK) {
+            return (int)rc;
+        }
+        char label[64];
+        snprintf(label, sizeof label, "applog_open, %zu records", sizes[i]);
+        if (i == 0) {
+            stats_print_header(stdout);
+        }
+        stats_print_row(stdout, label, &out[i].open);
+    }
+    for (size_t i = 0; i < count; i++) {
+        double mb = (double)out[i].k * APPLOG_RECORD_SIZE / (1024.0 * 1024.0);
+        printf("%zu records (%.1f MiB): median %.2f ms", out[i].k, mb,
+               (double)out[i].open.median / 1e6);
+        if (out[i].open.median > 0) {
+            printf(", %.0f MiB/s", mb * 1e9 / (double)out[i].open.median);
+        }
+        printf("\n");
+    }
+    printf("each rep: records_ok == K, bytes_truncated == %d, size == K x %d,\n"
+           "and every recovered record verified; each log deleted after its size\n",
+           APPLOG_RECORD_SIZE - RECOVER_CUT_BYTES, APPLOG_RECORD_SIZE);
+    fflush(stdout);
+    return 0;
+}
+
 /* ------------------------------------------------------------ CPU load */
 
 /*
@@ -1085,17 +1311,44 @@ static void print_comparison(const char *load_label, size_t n, size_t batch,
     fflush(stdout);
 }
 
+/* Idle and loaded recovery times side by side (milliseconds). */
+static void print_recovery_comparison(const char *load_label, size_t count,
+                                      const rec_result_t idle[], const rec_result_t load[])
+{
+    char lb[64];
+    printf("\n--- recovery: idle vs %s (milliseconds) ---\n", load_label);
+    printf("%-36s %12s %12s %11s\n", "measurement", "idle", "load", "load/idle");
+    for (size_t i = 0; i < count; i++) {
+        snprintf(lb, sizeof lb, "recover %zu records: median", idle[i].k);
+        compare_row(lb, (double)idle[i].open.median / 1e6, (double)load[i].open.median / 1e6);
+        snprintf(lb, sizeof lb, "recover %zu records: p99", idle[i].k);
+        compare_row(lb, (double)idle[i].open.p99 / 1e6, (double)load[i].open.p99 / 1e6);
+    }
+    fflush(stdout);
+}
+
 /*
  * The idle run, then the same experiments with the load workers running,
- * then the side-by-side table. Workers are always stopped before return.
- * Returns 0, 1 on failure, or 2 if stopped by a signal.
+ * then the side-by-side tables. Each condition runs the append/fsync
+ * experiments and then the recovery sizes. Workers are always stopped
+ * before return. Returns 0, 1 on failure, or 2 if stopped by a signal.
  */
-static int run_idle_and_loaded(const char *tmpdir, size_t n, size_t batch, long workers)
+static int run_idle_and_loaded(const char *tmpdir, size_t n, size_t batch, long workers,
+                               const size_t *rsizes, size_t rcount, size_t reps)
 {
     exp_result_t idle[3], load[3];
+    rec_result_t ridle[MAX_RECOVER_SIZES], rload[MAX_RECOVER_SIZES];
     char label[64];
 
+    if (rcount > MAX_RECOVER_SIZES) {
+        fprintf(stderr, "bench_applog: too many recovery sizes\n");
+        return 1;
+    }
+
     int m = run_measurements(tmpdir, "idle", n, batch, idle);
+    if (m == 0 && stop_signal == 0) {
+        m = run_recovery(tmpdir, "idle", rsizes, rcount, reps, ridle);
+    }
     if (m != 0) {
         return m;
     }
@@ -1123,6 +1376,9 @@ static int run_idle_and_loaded(const char *tmpdir, size_t n, size_t batch, long 
 #endif
 
     m = run_measurements(tmpdir, label, n, batch, load);
+    if (m == 0 && stop_signal == 0) {
+        m = run_recovery(tmpdir, label, rsizes, rcount, reps, rload);
+    }
 
     int alive = load_all_alive();
     size_t started = load_count;
@@ -1143,6 +1399,7 @@ static int run_idle_and_loaded(const char *tmpdir, size_t n, size_t batch, long 
     }
 
     print_comparison(label, n, batch, idle, load);
+    print_recovery_comparison(label, rcount, ridle, rload);
     return 0;
 }
 
@@ -1294,7 +1551,8 @@ int main(int argc, char **argv)
     }
 
     if (stop_signal == 0) {
-        int m = run_idle_and_loaded(tmpdir, (size_t)o.n, (size_t)o.batch, o.load_workers);
+        int m = run_idle_and_loaded(tmpdir, (size_t)o.n, (size_t)o.batch, o.load_workers,
+                                    o.recover_sizes, o.recover_count, (size_t)o.recover_reps);
         if (m == 1) {
             fprintf(stderr, "bench_applog: measurement failed\n");
             status = 1;
