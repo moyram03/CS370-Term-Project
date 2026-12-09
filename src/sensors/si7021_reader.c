@@ -328,17 +328,19 @@ static int take_reading(const options_t *opts, reader_t *r,
 
     if (status == SAMPLE_OK) {
         if (r->failing) {
-            fprintf(stderr, "si7021_reader: sensor recovered\n");
+            log_hub("sensor recovered", 0);
         }
         r->failing = false;
     } else {
         if (!r->failing) {
+            char msg[256];
             if (r->fd < 0) {
-                fprintf(stderr, "si7021_reader: sensor error: %s (%s): %s\n",
-                        why, opts->bus, strerror(errno));
+                snprintf(msg, sizeof msg, "sensor error: %s (%s): %s",
+                         why, opts->bus, strerror(errno));
             } else {
-                fprintf(stderr, "si7021_reader: sensor error: %s\n", why);
+                snprintf(msg, sizeof msg, "sensor error: %s", why);
             }
+            log_hub(msg, 0);
         }
         r->failing = true;
         si7021_close(r->fd);
