@@ -4,9 +4,11 @@
 /*
  * Storage benchmark for the append-only log (Mechanism D).
  *
- * Stage 3: safety checks, plus idle measurements of append latency, fsync
+ * Stage 4: safety checks, plus measurements of append latency, fsync
  * latency, and fsync after every record compared with fsync after every
- * --batch records. CPU load and recovery are added in later stages.
+ * --batch records, first idle and then with --load-workers busy-loop
+ * processes running (1 by default, and never more than 1 on denver).
+ * Recovery is added in a later stage.
  *
  * Each experiment writes a fresh log in the temp folder, checks afterwards
  * (untimed) that every stored record matches what was written, then
@@ -53,11 +55,13 @@
 #include <sys/statvfs.h>
 #include <sys/types.h>
 #include <sys/utsname.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
 #ifdef __linux__
 #include <sys/vfs.h>  /* statfs */
+#include <sys/prctl.h>  /* PR_SET_PDEATHSIG for the load workers */
 #endif
 
 /* ------------------------------------------------------------ settings */
@@ -839,10 +843,12 @@ static void print_totals(const exp_result_t *r, size_t n)
 /*
  * The three experiments, one after another, each on its own fresh file
  * that is verified and deleted before the next starts. `cond` labels the
- * run ("idle" here; stage 4 adds a CPU-loaded run).
+ * run ("idle" or the CPU-load label). If `out` is not NULL, the three
+ * results (append only, every record, every batch) are copied into it.
  * Returns 0, 1 on failure, or 2 if stopped by a signal.
  */
-static int run_measurements(const char *tmpdir, const char *cond, size_t n, size_t batch)
+static int run_measurements(const char *tmpdir, const char *cond, size_t n, size_t batch,
+                            exp_result_t out[3])
 {
     exp_result_t ra, re, rb;
     exp_rc_t rc;
@@ -916,6 +922,227 @@ static int run_measurements(const char *tmpdir, const char *cond, size_t n, size
                batch, (double)re.total_ns / (double)rb.total_ns);
     }
     fflush(stdout);
+    if (out != NULL) {
+        out[0] = ra;
+        out[1] = re;
+        out[2] = rb;
+    }
+    return 0;
+}
+
+/* ------------------------------------------------------------ CPU load */
+
+/*
+ * Load workers are forked busy loops: no files, no output, nothing but CPU.
+ * They exist only during the loaded run and are killed and reaped right
+ * after it, on every path (success, failure, Ctrl-C/SIGTERM). On Linux each
+ * worker also asks the kernel for SIGKILL when the benchmark dies
+ * (PR_SET_PDEATHSIG), so even kill -9 of the benchmark does not leave
+ * workers spinning. (The temp folder is still left after kill -9.)
+ */
+
+#define LOAD_SETTLE_MS 200  /* let the workers get scheduled before timing */
+
+static pid_t load_pids[64];
+static size_t load_count;
+
+static void worker_main(pid_t parent)
+{
+    /* Default actions, so a terminal Ctrl-C to the process group kills a
+     * worker at once instead of running the benchmark's handler. */
+    signal(SIGINT, SIG_DFL);
+    signal(SIGTERM, SIG_DFL);
+#ifdef __linux__
+    if (prctl(PR_SET_PDEATHSIG, SIGKILL) != 0) {
+        _exit(1);
+    }
+#endif
+    if (getppid() != parent) {
+        _exit(1);  /* the benchmark already died before prctl took effect */
+    }
+    volatile uint64_t spin = 0;
+    for (;;) {
+        spin++;
+    }
+}
+
+/* Kill and reap every worker. Safe to call when none are running.
+ * A slot of 0 is a worker already reaped by load_all_alive() (never pass 0
+ * to kill(): that would signal the whole process group). Returns the
+ * number of workers that are gone. */
+static size_t load_stop(void)
+{
+    size_t reaped = 0;
+    for (size_t i = 0; i < load_count; i++) {
+        if (load_pids[i] > 0) {
+            kill(load_pids[i], SIGKILL);
+        }
+    }
+    for (size_t i = 0; i < load_count; i++) {
+        if (load_pids[i] <= 0) {
+            reaped++;
+            continue;
+        }
+        pid_t w;
+        do {
+            w = waitpid(load_pids[i], NULL, 0);
+        } while (w < 0 && errno == EINTR);
+        if (w == load_pids[i]) {
+            reaped++;
+        }
+    }
+    load_count = 0;
+    return reaped;
+}
+
+/* Start `workers` busy-loop workers. Returns 0, or -1 (none left running). */
+static int load_start(long workers)
+{
+    if (workers < 1 || (size_t)workers > sizeof load_pids / sizeof load_pids[0]) {
+        fprintf(stderr, "bench_applog: load workers must be 1..%zu\n",
+                sizeof load_pids / sizeof load_pids[0]);
+        return -1;
+    }
+    pid_t parent = getpid();
+    fflush(stdout);
+    fflush(stderr);
+    for (long i = 0; i < workers; i++) {
+        pid_t pid = fork();
+        if (pid < 0) {
+            fprintf(stderr, "bench_applog: fork load worker: %s\n", strerror(errno));
+            load_stop();
+            return -1;
+        }
+        if (pid == 0) {
+            worker_main(parent);
+            _exit(1);  /* not reached */
+        }
+        load_pids[load_count++] = pid;
+    }
+    struct timespec ts = { 0, LOAD_SETTLE_MS * 1000L * 1000L };
+    nanosleep(&ts, NULL);
+    return 0;
+}
+
+/* True if every worker is still running (none exited or was killed early). */
+static int load_all_alive(void)
+{
+    int alive = 1;
+    for (size_t i = 0; i < load_count; i++) {
+        if (load_pids[i] <= 0) {
+            alive = 0;
+            continue;
+        }
+        pid_t w = waitpid(load_pids[i], NULL, WNOHANG);
+        if (w == load_pids[i]) {
+            load_pids[i] = 0;  /* reaped here; load_stop() skips it */
+            alive = 0;
+        } else if (w != 0) {
+            alive = 0;
+        }
+    }
+    return alive;
+}
+
+static void compare_row(const char *label, double idle, double load)
+{
+    printf("%-36s %12.1f %12.1f", label, idle, load);
+    if (idle > 0.0) {
+        printf(" %10.2fx", load / idle);
+    }
+    printf("\n");
+}
+
+/* Idle and loaded results side by side (times in microseconds). */
+static void print_comparison(const char *load_label, size_t n, size_t batch,
+                             const exp_result_t idle[3], const exp_result_t load[3])
+{
+    char lb[64];
+    printf("\n--- idle vs %s (microseconds) ---\n", load_label);
+    printf("%-36s %12s %12s %11s\n", "measurement", "idle", "load", "load/idle");
+
+    compare_row("append only: append median", (double)idle[0].append.median / 1e3,
+                (double)load[0].append.median / 1e3);
+    compare_row("append only: append p99", (double)idle[0].append.p99 / 1e3,
+                (double)load[0].append.p99 / 1e3);
+    compare_row("every record: append median", (double)idle[1].append.median / 1e3,
+                (double)load[1].append.median / 1e3);
+    compare_row("every record: fsync median", (double)idle[1].sync.median / 1e3,
+                (double)load[1].sync.median / 1e3);
+    compare_row("every record: fsync p99", (double)idle[1].sync.p99 / 1e3,
+                (double)load[1].sync.p99 / 1e3);
+    compare_row("every record: cost per record", (double)idle[1].total_ns / 1e3 / (double)n,
+                (double)load[1].total_ns / 1e3 / (double)n);
+    snprintf(lb, sizeof lb, "every %zu: append median", batch);
+    compare_row(lb, (double)idle[2].append.median / 1e3, (double)load[2].append.median / 1e3);
+    snprintf(lb, sizeof lb, "every %zu: fsync median", batch);
+    compare_row(lb, (double)idle[2].sync.median / 1e3, (double)load[2].sync.median / 1e3);
+    snprintf(lb, sizeof lb, "every %zu: fsync p99", batch);
+    compare_row(lb, (double)idle[2].sync.p99 / 1e3, (double)load[2].sync.p99 / 1e3);
+    snprintf(lb, sizeof lb, "every %zu: cost per record", batch);
+    compare_row(lb, (double)idle[2].total_ns / 1e3 / (double)n,
+                (double)load[2].total_ns / 1e3 / (double)n);
+    fflush(stdout);
+}
+
+/*
+ * The idle run, then the same experiments with the load workers running,
+ * then the side-by-side table. Workers are always stopped before return.
+ * Returns 0, 1 on failure, or 2 if stopped by a signal.
+ */
+static int run_idle_and_loaded(const char *tmpdir, size_t n, size_t batch, long workers)
+{
+    exp_result_t idle[3], load[3];
+    char label[64];
+
+    int m = run_measurements(tmpdir, "idle", n, batch, idle);
+    if (m != 0) {
+        return m;
+    }
+    if (stop_signal != 0) {
+        return 2;
+    }
+
+    if (workers == 1) {
+        snprintf(label, sizeof label, "load (1 worker)");
+    } else {
+        snprintf(label, sizeof label, "load (%ld workers)", workers);
+    }
+    printf("\n=== CPU load: starting %ld busy-loop worker(s), no file I/O ===\n", workers);
+    if (load_start(workers) != 0) {
+        return 1;
+    }
+    printf("load workers:");
+    for (size_t i = 0; i < load_count; i++) {
+        printf(" %ld", (long)load_pids[i]);
+    }
+    printf(" (benchmark pid %ld)\n", (long)getpid());
+#ifndef __linux__
+    printf("note: PR_SET_PDEATHSIG is Linux only; after kill -9 of the benchmark,\n"
+           "      kill the workers above by hand\n");
+#endif
+
+    m = run_measurements(tmpdir, label, n, batch, load);
+
+    int alive = load_all_alive();
+    size_t started = load_count;
+    size_t reaped = load_stop();
+    printf("load workers stopped: %zu of %zu reaped\n", reaped, started);
+    fflush(stdout);
+    if (m != 0) {
+        return m;
+    }
+    if (!alive) {
+        fprintf(stderr, "bench_applog: a load worker exited during the loaded run; "
+                        "the loaded numbers are not valid\n");
+        return 1;
+    }
+    if (reaped != started) {
+        fprintf(stderr, "bench_applog: could not reap every load worker\n");
+        return 1;
+    }
+
+    print_comparison(label, n, batch, idle, load);
     return 0;
 }
 
@@ -1067,7 +1294,7 @@ int main(int argc, char **argv)
     }
 
     if (stop_signal == 0) {
-        int m = run_measurements(tmpdir, "idle", (size_t)o.n, (size_t)o.batch);
+        int m = run_idle_and_loaded(tmpdir, (size_t)o.n, (size_t)o.batch, o.load_workers);
         if (m == 1) {
             fprintf(stderr, "bench_applog: measurement failed\n");
             status = 1;
