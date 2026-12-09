@@ -4,7 +4,13 @@
 /*
  * Storage benchmark for the append-only log (Mechanism D).
  *
- * Stage 2: skeleton and safety checks only; no measurements yet.
+ * Stage 3: safety checks, plus idle measurements of append latency, fsync
+ * latency, and fsync after every record compared with fsync after every
+ * --batch records. CPU load and recovery are added in later stages.
+ *
+ * Each experiment writes a fresh log in the temp folder, checks afterwards
+ * (untimed) that every stored record matches what was written, then
+ * deletes the file and confirms it is gone before the next one starts.
  *
  * Safety rules (see CLAUDE.md / the benchmark plan):
  *   - Only temporary files, inside a fresh mkdtemp() folder under --dir.
@@ -520,6 +526,399 @@ static void hold(long seconds)
     }
 }
 
+/* -------------------------------------------------------- measurements */
+
+/* Test records start at a fixed time (2026-01-01T00:00:00Z) and are 10 s
+ * apart, like the real system's 3 samples every 30 s. */
+#define SAMPLE_BASE_MS 1767225600000LL
+#define SAMPLE_STEP_MS 10000LL
+
+static uint64_t now_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
+}
+
+/* The i-th test record. Fully determined by i, so the contents can be
+ * checked after the run. All three sensors and an occasional error status
+ * appear, and reserved is always zero. */
+static void make_sample(size_t i, sample_t *s)
+{
+    memset(s, 0, sizeof *s);
+    s->timestamp_ms = SAMPLE_BASE_MS + (int64_t)i * SAMPLE_STEP_MS;
+    s->seq = (uint32_t)i;
+    s->sensor = (uint8_t)(1 + i % 3);
+    if (i % 97 == 96) {
+        s->status = SAMPLE_ERR_READ;
+    } else {
+        s->status = SAMPLE_OK;
+    }
+    s->value = 10.0f + (float)(i % 1000) / 8.0f;
+}
+
+typedef struct {
+    size_t      expect;     /* records that should be in the log */
+    size_t      next;       /* index of the next record to check */
+    int         bad;
+    size_t      bad_index;
+    const char *bad_field;
+} verify_ctx_t;
+
+static int verify_visit(const sample_t *got, void *vctx)
+{
+    verify_ctx_t *c = vctx;
+    const char *field = NULL;
+
+    if (c->next >= c->expect) {
+        field = "extra record past the end";
+    } else {
+        sample_t want;
+        make_sample(c->next, &want);
+        if (got->timestamp_ms != want.timestamp_ms) {
+            field = "timestamp_ms";
+        } else if (got->seq != want.seq) {
+            field = "seq";
+        } else if (memcmp(&got->value, &want.value, sizeof want.value) != 0) {
+            field = "value";
+        } else if (got->sensor != want.sensor) {
+            field = "sensor";
+        } else if (got->status != want.status) {
+            field = "status";
+        } else {
+            for (size_t k = 0; k < sizeof got->reserved; k++) {
+                if (got->reserved[k] != 0) {
+                    field = "reserved (not zero)";
+                    break;
+                }
+            }
+        }
+    }
+
+    if (field != NULL) {
+        c->bad = 1;
+        c->bad_index = c->next;
+        c->bad_field = field;
+        return 1;
+    }
+    c->next++;
+    return 0;
+}
+
+/* Check, untimed, that the log at `path` holds exactly records 0..n-1 of
+ * make_sample(), in order, with every field intact. Returns 0 if so. */
+static int verify_log(const char *path, size_t n)
+{
+    struct stat st;
+    if (stat(path, &st) != 0) {
+        fprintf(stderr, "bench_applog: verify: stat %s: %s\n", path, strerror(errno));
+        return -1;
+    }
+    if ((uint64_t)st.st_size != (uint64_t)n * APPLOG_RECORD_SIZE) {
+        fprintf(stderr, "bench_applog: verify: file is %lld bytes, expected %llu\n",
+                (long long)st.st_size, (unsigned long long)n * APPLOG_RECORD_SIZE);
+        return -1;
+    }
+
+    verify_ctx_t c;
+    memset(&c, 0, sizeof c);
+    c.expect = n;
+    int rc = applog_read_all(path, verify_visit, &c);
+    if (c.bad) {
+        fprintf(stderr, "bench_applog: verify: record %zu is wrong: %s\n",
+                c.bad_index, c.bad_field);
+        return -1;
+    }
+    if (rc != 0) {
+        fprintf(stderr, "bench_applog: verify: applog_read_all failed: %s\n", strerror(errno));
+        return -1;
+    }
+    if (c.next != n) {
+        fprintf(stderr, "bench_applog: verify: read %zu records, expected %zu\n", c.next, n);
+        return -1;
+    }
+    return 0;
+}
+
+/* Delete an experiment's log and make sure it is really gone, so only one
+ * experiment file ever exists (the free-space check depends on it). */
+static int delete_log(const char *path)
+{
+    if (unlink(path) != 0) {
+        fprintf(stderr, "bench_applog: unlink %s: %s\n", path, strerror(errno));
+        return -1;
+    }
+    struct stat st;
+    if (lstat(path, &st) == 0 || errno != ENOENT) {
+        fprintf(stderr, "bench_applog: %s still exists after unlink\n", path);
+        return -1;
+    }
+    return 0;
+}
+
+typedef enum {
+    EXP_APPEND_ONLY,  /* appends only; nothing synced during the run */
+    EXP_SYNC_EACH,    /* append, then fsync, for every record */
+    EXP_SYNC_BATCH    /* fsync after every `batch` records, and once at the end */
+} exp_kind_t;
+
+typedef enum { EXP_OK = 0, EXP_FAIL = 1, EXP_STOPPED = 2 } exp_rc_t;
+
+typedef struct {
+    stats_t  append;      /* each applog_append */
+    stats_t  sync;        /* each applog_sync (none for EXP_APPEND_ONLY) */
+    stats_t  combined;    /* append + fsync of one record (EXP_SYNC_EACH only) */
+    uint64_t total_ns;    /* first append to last fsync */
+    size_t   syncs;
+    size_t   final_batch; /* records in the final partial batch, 0 if none */
+} exp_result_t;
+
+/*
+ * One experiment on a fresh log `<tmpdir>/<name>.log`: write n records,
+ * timing each append and each fsync, close, verify the contents, and
+ * delete the file. The file is deleted on every path out of here.
+ */
+static exp_rc_t run_experiment(const char *tmpdir, const char *name, exp_kind_t kind,
+                               size_t n, size_t batch, exp_result_t *r)
+{
+    memset(r, 0, sizeof *r);
+
+    char path[PATH_MAX];
+    int len = snprintf(path, sizeof path, "%s/%s.log", tmpdir, name);
+    if (len < 0 || (size_t)len >= sizeof path) {
+        fprintf(stderr, "bench_applog: experiment path too long\n");
+        return EXP_FAIL;
+    }
+    struct stat st;
+    if (lstat(path, &st) == 0 || errno != ENOENT) {
+        fprintf(stderr, "bench_applog: %s already exists; refusing to reuse it\n", path);
+        return EXP_FAIL;
+    }
+
+    size_t max_syncs = 0;
+    if (kind == EXP_SYNC_EACH) {
+        max_syncs = n;
+    } else if (kind == EXP_SYNC_BATCH) {
+        max_syncs = n / batch + 1;
+    }
+
+    /* n <= MAX_N, so none of these sizes can overflow. +1 avoids malloc(0). */
+    uint64_t *append_ns = calloc(n + 1, sizeof *append_ns);
+    uint64_t *sync_ns = calloc(max_syncs + 1, sizeof *sync_ns);
+    uint64_t *comb_ns = NULL;
+    if (kind == EXP_SYNC_EACH) {
+        comb_ns = calloc(n + 1, sizeof *comb_ns);
+    }
+    if (append_ns == NULL || sync_ns == NULL || (kind == EXP_SYNC_EACH && comb_ns == NULL)) {
+        fprintf(stderr, "bench_applog: out of memory for %zu timings\n", n);
+        free(append_ns);
+        free(sync_ns);
+        free(comb_ns);
+        return EXP_FAIL;
+    }
+
+    exp_rc_t rc = EXP_OK;
+    applog_recovery_t rec;
+    applog_t *log = applog_open(path, &rec);
+    if (log == NULL) {
+        fprintf(stderr, "bench_applog: applog_open %s: %s\n", path, strerror(errno));
+        rc = EXP_FAIL;
+    } else if (rec.records_ok != 0 || rec.bytes_truncated != 0) {
+        fprintf(stderr, "bench_applog: new log %s was not empty\n", path);
+        rc = EXP_FAIL;
+    }
+
+    size_t done = 0;
+    size_t k = 0;
+    uint64_t start = now_ns();
+    for (size_t i = 0; rc == EXP_OK && i < n; i++) {
+        if (stop_signal != 0) {
+            rc = EXP_STOPPED;
+            break;
+        }
+        sample_t s;
+        make_sample(i, &s);
+
+        uint64_t t0 = now_ns();
+        int a = applog_append(log, &s);
+        uint64_t t1 = now_ns();
+        if (a != 0) {
+            fprintf(stderr, "bench_applog: append %zu: %s\n", i, strerror(errno));
+            rc = EXP_FAIL;
+            break;
+        }
+        append_ns[i] = t1 - t0;
+        done = i + 1;
+
+        int want_sync = 0;
+        if (kind == EXP_SYNC_EACH) {
+            want_sync = 1;
+        } else if (kind == EXP_SYNC_BATCH && done % batch == 0) {
+            want_sync = 1;
+        }
+        if (want_sync) {
+            uint64_t t2 = now_ns();
+            int y = applog_sync(log);
+            uint64_t t3 = now_ns();
+            if (y != 0) {
+                fprintf(stderr, "bench_applog: fsync after record %zu: %s\n", i, strerror(errno));
+                rc = EXP_FAIL;
+                break;
+            }
+            sync_ns[k++] = t3 - t2;
+            if (kind == EXP_SYNC_EACH) {
+                comb_ns[i] = t3 - t0;
+            }
+        }
+    }
+
+    /* Batched run: sync the records left over in the last, partial batch,
+     * timed and counted, so both strategies end with everything on disk. */
+    if (rc == EXP_OK && kind == EXP_SYNC_BATCH && done % batch != 0) {
+        r->final_batch = done % batch;
+        uint64_t t2 = now_ns();
+        int y = applog_sync(log);
+        uint64_t t3 = now_ns();
+        if (y != 0) {
+            fprintf(stderr, "bench_applog: final fsync: %s\n", strerror(errno));
+            rc = EXP_FAIL;
+        } else {
+            sync_ns[k++] = t3 - t2;
+        }
+    }
+    r->total_ns = now_ns() - start;
+    r->syncs = k;
+    if (rc == EXP_OK && stop_signal != 0) {
+        rc = EXP_STOPPED;
+    }
+
+    /* Untimed from here. applog_close() fsyncs (the only sync of the
+     * append-only run). */
+    if (log != NULL && applog_close(log) != 0 && rc == EXP_OK) {
+        fprintf(stderr, "bench_applog: applog_close: %s\n", strerror(errno));
+        rc = EXP_FAIL;
+    }
+
+    if (rc == EXP_OK && verify_log(path, n) != 0) {
+        rc = EXP_FAIL;
+    }
+
+    if (rc == EXP_OK) {
+        if (stats_compute(append_ns, n, &r->append) != 0 ||
+            stats_compute(sync_ns, k, &r->sync) != 0 ||
+            (kind == EXP_SYNC_EACH && stats_compute(comb_ns, n, &r->combined) != 0)) {
+            fprintf(stderr, "bench_applog: stats: %s\n", strerror(errno));
+            rc = EXP_FAIL;
+        }
+    }
+
+    /* Delete the file whatever happened, if it was created. */
+    if (lstat(path, &st) == 0) {
+        if (delete_log(path) != 0 && rc == EXP_OK) {
+            rc = EXP_FAIL;
+        }
+    }
+
+    free(append_ns);
+    free(sync_ns);
+    free(comb_ns);
+    return rc;
+}
+
+static void print_totals(const exp_result_t *r, size_t n)
+{
+    double total_ms = (double)r->total_ns / 1e6;
+    double per_rec_us = (double)r->total_ns / 1e3 / (double)n;
+    printf("total %.2f ms for %zu records: %.1f us per record", total_ms, n, per_rec_us);
+    if (r->total_ns > 0) {
+        printf(", %.0f records/s", (double)n * 1e9 / (double)r->total_ns);
+    }
+    printf("\n");
+}
+
+/*
+ * The three experiments, one after another, each on its own fresh file
+ * that is verified and deleted before the next starts. `cond` labels the
+ * run ("idle" here; stage 4 adds a CPU-loaded run).
+ * Returns 0, 1 on failure, or 2 if stopped by a signal.
+ */
+static int run_measurements(const char *tmpdir, const char *cond, size_t n, size_t batch)
+{
+    exp_result_t ra, re, rb;
+    exp_rc_t rc;
+    char label[64];
+
+    printf("\n--- %s: append only (%zu records, no fsync during the run) ---\n", cond, n);
+    rc = run_experiment(tmpdir, "append_only", EXP_APPEND_ONLY, n, batch, &ra);
+    if (rc != EXP_OK) {
+        return (int)rc;
+    }
+    stats_print_header(stdout);
+    stats_print_row(stdout, "append", &ra.append);
+    print_totals(&ra, n);
+    printf("verified %zu records (every field and reserved bytes); file deleted\n", n);
+    printf("note: the data is only in the OS cache here; applog_close() syncs it, untimed.\n");
+    fflush(stdout);
+
+    printf("\n--- %s: fsync after every record (%zu records) ---\n", cond, n);
+    rc = run_experiment(tmpdir, "sync_each", EXP_SYNC_EACH, n, batch, &re);
+    if (rc != EXP_OK) {
+        return (int)rc;
+    }
+    stats_print_header(stdout);
+    stats_print_row(stdout, "append", &re.append);
+    stats_print_row(stdout, "fsync", &re.sync);
+    stats_print_row(stdout, "append + fsync", &re.combined);
+    print_totals(&re, n);
+    printf("fsyncs: %zu\n", re.syncs);
+    printf("verified %zu records (every field and reserved bytes); file deleted\n", n);
+    fflush(stdout);
+
+    printf("\n--- %s: fsync after every %zu records (%zu records) ---\n", cond, batch, n);
+    snprintf(label, sizeof label, "sync_every_%zu", batch);
+    rc = run_experiment(tmpdir, label, EXP_SYNC_BATCH, n, batch, &rb);
+    if (rc != EXP_OK) {
+        return (int)rc;
+    }
+    stats_print_header(stdout);
+    stats_print_row(stdout, "append", &rb.append);
+    stats_print_row(stdout, "fsync", &rb.sync);
+    print_totals(&rb, n);
+    if (rb.final_batch > 0) {
+        printf("fsyncs: %zu (the last one covers the final %zu records; timed and counted)\n",
+               rb.syncs, rb.final_batch);
+    } else {
+        printf("fsyncs: %zu (n is a multiple of %zu, so no partial batch was left)\n",
+               rb.syncs, batch);
+    }
+    printf("verified %zu records (every field and reserved bytes); file deleted\n", n);
+    fflush(stdout);
+
+    printf("\n--- %s: summary (all records on disk at the end of both fsync runs) ---\n", cond);
+    printf("%-28s %7s %12s %12s %12s\n", "strategy", "fsyncs", "total ms", "us/record",
+           "records/s");
+    const exp_result_t *rows[3] = { &ra, &re, &rb };
+    char names[3][64];
+    snprintf(names[0], sizeof names[0], "append only (no fsync)");
+    snprintf(names[1], sizeof names[1], "fsync every record");
+    snprintf(names[2], sizeof names[2], "fsync every %zu", batch);
+    for (int i = 0; i < 3; i++) {
+        double rps = 0.0;
+        if (rows[i]->total_ns > 0) {
+            rps = (double)n * 1e9 / (double)rows[i]->total_ns;
+        }
+        printf("%-28s %7zu %12.2f %12.1f %12.0f\n", names[i], rows[i]->syncs,
+               (double)rows[i]->total_ns / 1e6,
+               (double)rows[i]->total_ns / 1e3 / (double)n, rps);
+    }
+    if (rb.total_ns > 0) {
+        printf("fsync every %zu is %.1fx faster per record than fsync every record\n",
+               batch, (double)re.total_ns / (double)rb.total_ns);
+    }
+    fflush(stdout);
+    return 0;
+}
+
 /* ---------------------------------------------------------------- main */
 
 int main(int argc, char **argv)
@@ -657,13 +1056,22 @@ int main(int argc, char **argv)
         printf(" (quick)");
     }
     printf("\n");
-    printf("(measurements are added in later stages)\n");
+    printf("timing:      CLOCK_MONOTONIC per operation; contents checked after each\n"
+           "             experiment (untimed); each file deleted before the next starts\n");
     fflush(stdout);
 
     if (o.hold_s > 0) {
         printf("holding %ld s (Ctrl-C to test cleanup)...\n", o.hold_s);
         fflush(stdout);
         hold(o.hold_s);
+    }
+
+    if (stop_signal == 0) {
+        int m = run_measurements(tmpdir, "idle", (size_t)o.n, (size_t)o.batch);
+        if (m == 1) {
+            fprintf(stderr, "bench_applog: measurement failed\n");
+            status = 1;
+        }
     }
 
     if (stop_signal != 0) {
