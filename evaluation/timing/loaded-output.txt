@@ -1,0 +1,479 @@
+supervisor: 2026-12-10T04:47:19-07:00: starting: pid=6633 bindir=/home/molddetector/CS370-Term-Project/build sock=./hub.sock heartbeat=60s
+supervisor: 2026-12-10T04:47:19-07:00: started hub (pid 6635): /home/molddetector/CS370-Term-Project/build/hub --sock ./hub.sock --log loaded.log --heartbeat 60
+hub: 2026-12-10T04:47:19-07:00: starting: pid=6635 commit=f1ad6db sock=./hub.sock log=loaded.log sync_every=300s heartbeat=60s stale=90s retain_days=30 max_clients=8
+hub: 2026-12-10T04:47:19-07:00: recovery: records_kept=0 bytes_truncated=0
+hub: 2026-12-10T04:47:19-07:00: retention: nothing older than 30 days, kept 0 records
+hub: 2026-12-10T04:47:19-07:00: listening on ./hub.sock
+supervisor: 2026-12-10T04:47:19-07:00: hub is accepting connections
+hub: 2026-12-10T04:47:19-07:00: client 1 connected (sensor unknown) [1 connected]
+hub: 2026-12-10T04:47:19-07:00: client 1 (sensor unknown) disconnected: closed by the reader
+supervisor: 2026-12-10T04:47:19-07:00: started ds18b20_reader (pid 6636): /home/molddetector/CS370-Term-Project/build/ds18b20_reader --hub ./hub.sock --interval 2
+supervisor: 2026-12-10T04:47:19-07:00: started si7021_reader (pid 6637): /home/molddetector/CS370-Term-Project/build/si7021_reader --hub ./hub.sock --interval 2
+hub: 2026-12-10T04:47:20-07:00: client 2 connected (sensor unknown) [1 connected]
+2026-12-10T04:47:20-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:47:20-07:00: client 3 connected (sensor unknown) [2 connected]
+2026-12-10T04:47:22-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:24-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:26-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:28-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:30-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:32-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:32-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:47:34-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:47:36-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:36-07:00: sensor recovered
+2026-12-10T04:47:38-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:38-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:47:40-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:47:42-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:42-07:00: sensor recovered
+2026-12-10T04:47:44-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:44-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:47:46-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:47:48-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:48-07:00: sensor recovered
+2026-12-10T04:47:50-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:52-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:52-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:47:54-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:47:54-07:00: sensor recovered
+2026-12-10T04:47:56-07:00 air=23.2C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:47:58-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:00-07:00 air=23.2C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:02-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:02-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:04-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:48:06-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:06-07:00: sensor recovered
+2026-12-10T04:48:08-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:10-07:00 air=23.2C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:12-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:12-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:14-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:14-07:00: sensor recovered
+2026-12-10T04:48:16-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:16-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:18-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:48:19-07:00: heartbeat: uptime=60s pid=6635 rss_kb=1712 cpu=0.01s clients=2 received=90 appended=90 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=1 | si7021_rh[ok=30 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=30 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=18 err=12 seen=0s ok_age=4s stale=0]
+supervisor: 2026-12-10T04:48:19-07:00: heartbeat: uptime=60s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:48:20-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:48:22-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:22-07:00: sensor recovered
+2026-12-10T04:48:24-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:24-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:26-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:48:28-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:28-07:00: sensor recovered
+2026-12-10T04:48:30-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:30-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:32-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:32-07:00: sensor recovered
+2026-12-10T04:48:34-07:00 air=23.2C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:34-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:36-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:48:38-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:38-07:00: sensor recovered
+2026-12-10T04:48:40-07:00 air=23.2C rh=24.3% surface=23.0C dew=1.7C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:42-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:44-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:48:46-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:46-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:48-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:48:50-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:50-07:00: sensor recovered
+2026-12-10T04:48:52-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:52-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:48:54-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:48:56-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:48:56-07:00: sensor recovered
+2026-12-10T04:48:58-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:00-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:00-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:02-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:49:04-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:04-07:00: sensor recovered
+2026-12-10T04:49:06-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:08-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:10-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:12-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:14-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:16-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:16-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:18-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:18-07:00: sensor recovered
+hub: 2026-12-10T04:49:19-07:00: heartbeat: uptime=120s pid=6635 rss_kb=1716 cpu=0.03s clients=2 received=180 appended=180 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=1 | si7021_rh[ok=60 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=60 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=35 err=25 seen=1s ok_age=1s stale=0]
+supervisor: 2026-12-10T04:49:19-07:00: heartbeat: uptime=120s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:49:20-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:20-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:22-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:22-07:00: sensor recovered
+2026-12-10T04:49:24-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:26-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:26-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:28-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:49:30-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:30-07:00: sensor recovered
+2026-12-10T04:49:32-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:32-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:34-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:34-07:00: sensor recovered
+2026-12-10T04:49:36-07:00 air=23.2C rh=24.4% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:36-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:38-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:38-07:00: sensor recovered
+2026-12-10T04:49:40-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:42-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:44-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:46-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:46-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:49:48-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:49:48-07:00: sensor recovered
+2026-12-10T04:49:50-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:52-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:54-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:56-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:49:58-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:00-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:02-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:04-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:04-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:50:06-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:50:08-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:08-07:00: sensor recovered
+2026-12-10T04:50:10-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:12-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:14-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:16-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:16-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:50:18-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:18-07:00: sensor recovered
+hub: 2026-12-10T04:50:19-07:00: heartbeat: uptime=180s pid=6635 rss_kb=1716 cpu=0.04s clients=2 received=270 appended=270 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=1 | si7021_rh[ok=90 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=90 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=56 err=34 seen=1s ok_age=1s stale=0]
+2026-12-10T04:50:20-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:50:20-07:00: heartbeat: uptime=180s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:50:22-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:24-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:24-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:50:26-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:26-07:00: sensor recovered
+2026-12-10T04:50:28-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:28-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:50:30-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:30-07:00: sensor recovered
+2026-12-10T04:50:32-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:32-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:50:34-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:50:36-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:36-07:00: sensor recovered
+2026-12-10T04:50:38-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:38-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:50:40-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:50:40-07:00: sensor recovered
+2026-12-10T04:50:42-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:44-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:46-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:48-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:50-07:00 air=23.2C rh=24.4% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:52-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:54-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:56-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:50:58-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:00-07:00 air=23.3C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:00-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:02-07:00 air=23.2C rh=24.4% surface=- dew=1.7C surface_rh=24.4% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:02-07:00: sensor recovered
+2026-12-10T04:51:04-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:06-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:08-07:00 air=23.3C rh=24.4% surface=22.9C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:10-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:10-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:12-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:12-07:00: sensor recovered
+2026-12-10T04:51:14-07:00 air=23.2C rh=24.4% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:16-07:00 air=23.3C rh=24.4% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:18-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:51:19-07:00: heartbeat: uptime=240s pid=6635 rss_kb=1716 cpu=0.05s clients=2 received=360 appended=360 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=120 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=120 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=79 err=41 seen=1s ok_age=1s stale=0]
+2026-12-10T04:51:20-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:51:20-07:00: heartbeat: uptime=240s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+ds18b20_reader: 2026-12-10T04:51:20-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:22-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:22-07:00: sensor recovered
+2026-12-10T04:51:24-07:00 air=23.2C rh=24.4% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:26-07:00 air=23.2C rh=24.3% surface=22.9C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:26-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:28-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:51:30-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:30-07:00: sensor recovered
+2026-12-10T04:51:32-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:32-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:34-07:00 air=23.3C rh=24.4% surface=- dew=1.8C surface_rh=24.4% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:51:36-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:36-07:00: sensor recovered
+2026-12-10T04:51:38-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:40-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:40-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:42-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:42-07:00: sensor recovered
+2026-12-10T04:51:44-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:46-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:46-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:51:48-07:00 air=23.2C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:51:48-07:00: sensor recovered
+2026-12-10T04:51:50-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:52-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:54-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:56-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:51:58-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:00-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:02-07:00 air=23.3C rh=24.4% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:04-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:04-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:52:06-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:52:08-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:08-07:00: sensor recovered
+2026-12-10T04:52:10-07:00 air=23.3C rh=24.4% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:12-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:14-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:14-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:52:16-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:16-07:00: sensor recovered
+2026-12-10T04:52:18-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:52:19-07:00: heartbeat: uptime=300s pid=6635 rss_kb=1716 cpu=0.07s clients=2 received=450 appended=450 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=150 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=150 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=99 err=51 seen=1s ok_age=1s stale=0]
+2026-12-10T04:52:20-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:52:20-07:00: heartbeat: uptime=300s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:52:22-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:24-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:26-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:28-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:30-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:32-07:00 air=23.3C rh=24.4% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:34-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:36-07:00 air=23.3C rh=24.4% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:38-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:40-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:40-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:52:42-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:52:44-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:44-07:00: sensor recovered
+2026-12-10T04:52:46-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:46-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:52:48-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:48-07:00: sensor recovered
+2026-12-10T04:52:50-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:52:52-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:52-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:52:54-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:52:56-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:52:58-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:52:58-07:00: sensor recovered
+2026-12-10T04:53:00-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:02-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:04-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:04-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:53:06-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:06-07:00: sensor recovered
+2026-12-10T04:53:08-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:10-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:12-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:14-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:16-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:18-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:53:19-07:00: heartbeat: uptime=360s pid=6635 rss_kb=1716 cpu=0.08s clients=2 received=540 appended=540 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=180 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=180 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=122 err=58 seen=1s ok_age=1s stale=0]
+2026-12-10T04:53:20-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.8C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:53:20-07:00: heartbeat: uptime=360s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+ds18b20_reader: 2026-12-10T04:53:20-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:53:22-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:53:24-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:24-07:00: sensor recovered
+2026-12-10T04:53:26-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:28-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:30-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:32-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:34-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:36-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:38-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:40-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:40-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:53:42-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:53:44-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:53:46-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:46-07:00: sensor recovered
+2026-12-10T04:53:48-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:50-07:00 air=23.2C rh=24.3% surface=22.8C dew=1.7C surface_rh=24.9% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:52-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:53:54-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:54-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:53:56-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:53:56-07:00: sensor recovered
+2026-12-10T04:53:58-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:00-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:02-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:04-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:06-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:08-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:10-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:10-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:12-07:00 air=23.3C rh=24.3% surface=- dew=1.8C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:54:14-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:14-07:00: sensor recovered
+2026-12-10T04:54:16-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:18-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:18-07:00: sensor error: reading or parsing w1_slave failed
+hub: 2026-12-10T04:54:19-07:00: heartbeat: uptime=420s pid=6635 rss_kb=1716 cpu=0.09s clients=2 received=630 appended=630 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=210 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=210 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=143 err=67 seen=1s ok_age=3s stale=0]
+2026-12-10T04:54:20-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:54:20-07:00: heartbeat: uptime=420s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:54:22-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:22-07:00: sensor recovered
+2026-12-10T04:54:24-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:24-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:26-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:26-07:00: sensor recovered
+2026-12-10T04:54:28-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:30-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:30-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:32-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:32-07:00: sensor recovered
+2026-12-10T04:54:34-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:34-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:36-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:36-07:00: sensor recovered
+2026-12-10T04:54:38-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:38-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:40-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:40-07:00: sensor recovered
+2026-12-10T04:54:42-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:44-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:44-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:46-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:46-07:00: sensor recovered
+2026-12-10T04:54:48-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:54:50-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:50-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:52-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:52-07:00: sensor recovered
+2026-12-10T04:54:54-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:54-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:54:56-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:54:58-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:54:58-07:00: sensor recovered
+2026-12-10T04:55:00-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:02-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:02-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:04-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:04-07:00: sensor recovered
+2026-12-10T04:55:06-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:06-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:08-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:55:10-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:10-07:00: sensor recovered
+2026-12-10T04:55:12-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:12-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:14-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:14-07:00: sensor recovered
+2026-12-10T04:55:16-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:18-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:55:19-07:00: heartbeat: uptime=480s pid=6635 rss_kb=1716 cpu=0.11s clients=2 received=720 appended=720 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=240 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=240 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=160 err=80 seen=0s ok_age=0s stale=0]
+2026-12-10T04:55:20-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:55:20-07:00: heartbeat: uptime=480s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:55:22-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:22-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:24-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:55:26-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:26-07:00: sensor recovered
+2026-12-10T04:55:28-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:28-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:30-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:30-07:00: sensor recovered
+2026-12-10T04:55:32-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:32-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:34-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:34-07:00: sensor recovered
+2026-12-10T04:55:36-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:38-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:38-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:40-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:40-07:00: sensor recovered
+2026-12-10T04:55:42-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:44-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:46-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:48-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:48-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:50-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:50-07:00: sensor recovered
+2026-12-10T04:55:52-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:55:54-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:54-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:55:56-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:55:56-07:00: sensor recovered
+2026-12-10T04:55:58-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:00-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:02-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:02-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:56:04-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:56:06-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+2026-12-10T04:56:08-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:08-07:00: sensor recovered
+2026-12-10T04:56:10-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:10-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:56:12-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:12-07:00: sensor recovered
+2026-12-10T04:56:14-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:16-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:16-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:56:18-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:18-07:00: sensor recovered
+hub: 2026-12-10T04:56:19-07:00: heartbeat: uptime=540s pid=6635 rss_kb=1716 cpu=0.12s clients=2 received=810 appended=810 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=1 | si7021_rh[ok=270 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=270 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=178 err=92 seen=1s ok_age=1s stale=0]
+2026-12-10T04:56:20-07:00 air=23.3C rh=24.2% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:56:20-07:00: heartbeat: uptime=540s pid=6633 rss_kb=1512 | hub[pid=6635 alive=1 restarts=0 rss_kb=1716] ds18b20_reader[pid=6636 alive=1 restarts=0 rss_kb=1428] si7021_reader[pid=6637 alive=1 restarts=0 rss_kb=1284]
+2026-12-10T04:56:22-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:24-07:00 air=23.3C rh=24.3% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:26-07:00 air=23.3C rh=24.2% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:28-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:30-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:32-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.2% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:34-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:36-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:36-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:56:38-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:38-07:00: sensor recovered
+2026-12-10T04:56:40-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.2% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:42-07:00 air=23.3C rh=24.2% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:44-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:46-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:48-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:50-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.2% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:50-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:56:52-07:00 air=23.3C rh=24.3% surface=- dew=1.7C surface_rh=24.3% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:56:52-07:00: sensor recovered
+2026-12-10T04:56:54-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:56-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:56:58-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.2% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:57:00-07:00 air=23.3C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.2% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:57:00-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:57:02-07:00 air=23.3C rh=24.2% surface=- dew=1.7C surface_rh=24.2% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:57:02-07:00: sensor recovered
+2026-12-10T04:57:04-07:00 air=23.2C rh=24.3% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:57:06-07:00 air=23.2C rh=24.2% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:57:08-07:00 air=23.2C rh=24.2% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:57:10-07:00 air=23.3C rh=24.2% surface=22.8C dew=1.7C surface_rh=25.0% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:57:10-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-10T04:57:12-07:00 air=23.2C rh=24.2% surface=- dew=1.7C surface_rh=24.2% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+ds18b20_reader: 2026-12-10T04:57:12-07:00: sensor recovered
+2026-12-10T04:57:14-07:00 air=23.2C rh=24.2% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:57:16-07:00 air=23.2C rh=24.2% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:57:18-07:00 air=23.3C rh=24.2% surface=22.7C dew=1.7C surface_rh=25.1% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:57:19-07:00: stopping: shutting the children down
+supervisor: 2026-12-10T04:57:19-07:00: stopping ds18b20_reader (pid 6636) with SIGTERM
+supervisor: 2026-12-10T04:57:19-07:00: stopping si7021_reader (pid 6637) with SIGTERM
+ds18b20_reader: stopping
+hub: 2026-12-10T04:57:19-07:00: client 3 (ds18b20) disconnected: closed by the reader
+hub: 2026-12-10T04:57:19-07:00: client 2 (si7021_rh+si7021_temp) disconnected: closed by the reader
+si7021_reader: stopping
+supervisor: 2026-12-10T04:57:19-07:00: ds18b20_reader (pid 6636) exited with code 0 after 599.9s
+supervisor: 2026-12-10T04:57:19-07:00: si7021_reader (pid 6637) exited with code 0 after 599.9s
+supervisor: 2026-12-10T04:57:19-07:00: stopping hub (pid 6635) with SIGTERM
+hub: 2026-12-10T04:57:19-07:00: stopping
+hub: 2026-12-10T04:57:19-07:00: final heartbeat: uptime=600s pid=6635 rss_kb=1716 cpu=0.14s clients=0 received=900 appended=900 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=300 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=300 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=204 err=96 seen=1s ok_age=1s stale=0]
+hub: 2026-12-10T04:57:19-07:00: shutdown: clean
+supervisor: 2026-12-10T04:57:19-07:00: hub (pid 6635) exited with code 0 after 600.0s
+supervisor: 2026-12-10T04:57:19-07:00: final heartbeat: uptime=600s pid=6633 rss_kb=1512 | hub[pid=- alive=0 restarts=0 stopped] ds18b20_reader[pid=- alive=0 restarts=0 stopped] si7021_reader[pid=- alive=0 restarts=0 stopped]
+supervisor: 2026-12-10T04:57:19-07:00: shutdown: clean

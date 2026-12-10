@@ -1,0 +1,347 @@
+supervisor: 2026-12-10T04:36:49-07:00: starting: pid=6579 bindir=/home/molddetector/CS370-Term-Project/build sock=./hub.sock heartbeat=60s
+supervisor: 2026-12-10T04:36:49-07:00: started hub (pid 6581): /home/molddetector/CS370-Term-Project/build/hub --sock ./hub.sock --log idle.log --heartbeat 60
+hub: 2026-12-10T04:36:49-07:00: starting: pid=6581 commit=f1ad6db sock=./hub.sock log=idle.log sync_every=300s heartbeat=60s stale=90s retain_days=30 max_clients=8
+hub: 2026-12-10T04:36:49-07:00: recovery: records_kept=0 bytes_truncated=0
+hub: 2026-12-10T04:36:49-07:00: retention: nothing older than 30 days, kept 0 records
+hub: 2026-12-10T04:36:49-07:00: listening on ./hub.sock
+supervisor: 2026-12-10T04:36:49-07:00: hub is accepting connections
+hub: 2026-12-10T04:36:49-07:00: client 1 connected (sensor unknown) [1 connected]
+hub: 2026-12-10T04:36:49-07:00: client 1 (sensor unknown) disconnected: closed by the reader
+supervisor: 2026-12-10T04:36:49-07:00: started ds18b20_reader (pid 6582): /home/molddetector/CS370-Term-Project/build/ds18b20_reader --hub ./hub.sock --interval 2
+supervisor: 2026-12-10T04:36:49-07:00: started si7021_reader (pid 6583): /home/molddetector/CS370-Term-Project/build/si7021_reader --hub ./hub.sock --interval 2
+hub: 2026-12-10T04:36:49-07:00: client 2 connected (sensor unknown) [1 connected]
+2026-12-10T04:36:49-07:00 air=23.7C rh=24.1% surface=- dew=2.0C surface_rh=24.1% condensation=0 favorable=0 degraded=1 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:36:50-07:00: client 3 connected (sensor unknown) [2 connected]
+2026-12-10T04:36:51-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:36:53-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:36:56-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:36:57-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:36:59-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:01-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:03-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:05-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:07-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:09-07:00 air=23.7C rh=24.1% surface=23.4C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:11-07:00 air=23.7C rh=24.1% surface=23.4C dew=2.0C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:13-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:15-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:17-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:19-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:21-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:23-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:25-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:27-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:29-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:31-07:00 air=23.7C rh=24.1% surface=23.4C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:33-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:35-07:00 air=23.7C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:37-07:00 air=23.7C rh=24.1% surface=23.3C dew=2.0C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:39-07:00 air=23.7C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:41-07:00 air=23.7C rh=24.1% surface=23.4C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:43-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:45-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:47-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:37:49-07:00: heartbeat: uptime=60s pid=6581 rss_kb=1708 cpu=0.02s clients=2 received=90 appended=90 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=30 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=30 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=30 err=0 seen=1s ok_age=1s stale=0]
+supervisor: 2026-12-10T04:37:49-07:00: heartbeat: uptime=60s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:37:49-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:51-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:53-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:55-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:57-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:37:59-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:01-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:03-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:05-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:07-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:09-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:11-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:13-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:15-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:17-07:00 air=23.7C rh=24.0% surface=23.4C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:19-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:21-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:23-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:25-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:27-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:29-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:31-07:00 air=23.7C rh=24.0% surface=23.4C dew=1.9C surface_rh=24.4% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:33-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:35-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:37-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:39-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:41-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:43-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:45-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:47-07:00 air=23.7C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:38:49-07:00: heartbeat: uptime=120s pid=6581 rss_kb=1712 cpu=0.03s clients=2 received=180 appended=180 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=60 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=60 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=60 err=0 seen=1s ok_age=1s stale=0]
+supervisor: 2026-12-10T04:38:49-07:00: heartbeat: uptime=120s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:38:49-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:51-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:53-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:55-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:57-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:38:59-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:01-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:03-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:05-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:07-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:09-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:11-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:13-07:00 air=23.6C rh=24.0% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:15-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:17-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:19-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:21-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:23-07:00 air=23.6C rh=24.1% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:25-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:27-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:29-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:31-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:33-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:35-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:37-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:39-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:41-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:43-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:45-07:00 air=23.6C rh=24.1% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:47-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:39:49-07:00: heartbeat: uptime=180s pid=6581 rss_kb=1712 cpu=0.04s clients=2 received=270 appended=270 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=90 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=90 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=90 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:39:49-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:39:50-07:00: heartbeat: uptime=180s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:39:51-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:53-07:00 air=23.6C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:55-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:57-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:39:59-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:01-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:03-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:05-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:07-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:09-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:11-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:13-07:00 air=23.6C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:15-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:17-07:00 air=23.5C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:19-07:00 air=23.6C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:21-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:23-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:25-07:00 air=23.5C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:27-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:29-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:31-07:00 air=23.5C rh=24.2% surface=23.3C dew=1.9C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:33-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:35-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:37-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:39-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:41-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:43-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:45-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:47-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:40:49-07:00: heartbeat: uptime=240s pid=6581 rss_kb=1712 cpu=0.05s clients=2 received=360 appended=360 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=0 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=120 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=120 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=120 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:40:49-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:40:50-07:00: heartbeat: uptime=240s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:40:51-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:53-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:55-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:57-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:40:59-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:01-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:03-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:05-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:07-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:09-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:11-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:13-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:15-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:17-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:19-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:21-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:23-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:25-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:27-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:29-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:31-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:33-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:35-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:37-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:39-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:41-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:43-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:45-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:47-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:41:49-07:00: heartbeat: uptime=300s pid=6581 rss_kb=1712 cpu=0.07s clients=2 received=450 appended=450 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=150 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=150 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=150 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:41:49-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:41:50-07:00: heartbeat: uptime=300s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:41:51-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:53-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:55-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:57-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:41:59-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:01-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:03-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:05-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:07-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:09-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:11-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:13-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:15-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:17-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:19-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:21-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:23-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:25-07:00 air=23.5C rh=24.2% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:27-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:29-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:31-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:33-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:35-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:37-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:39-07:00 air=23.5C rh=24.3% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:41-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:43-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:45-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:47-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:42:49-07:00: heartbeat: uptime=360s pid=6581 rss_kb=1712 cpu=0.08s clients=2 received=540 appended=540 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=180 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=180 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=180 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:42:49-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:42:50-07:00: heartbeat: uptime=360s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:42:51-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:53-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:55-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:57-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:42:59-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:01-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:03-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:05-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:07-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.9C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:09-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:11-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:13-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:15-07:00 air=23.4C rh=24.3% surface=23.2C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:17-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:19-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:21-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:23-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:25-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:27-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:29-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:31-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:33-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:35-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:37-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:39-07:00 air=23.4C rh=24.2% surface=23.2C dew=1.8C surface_rh=24.5% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:41-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:43-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:45-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:47-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:43:49-07:00: heartbeat: uptime=420s pid=6581 rss_kb=1712 cpu=0.09s clients=2 received=630 appended=630 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=210 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=210 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=210 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:43:49-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:43:50-07:00: heartbeat: uptime=420s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:43:51-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:53-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:55-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:57-07:00 air=23.4C rh=24.2% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:43:59-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:01-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:03-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:05-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:07-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:09-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:11-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:13-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:15-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:17-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:19-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:21-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:23-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:25-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:27-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:29-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:31-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:33-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:35-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:37-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:39-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:41-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:43-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:45-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:47-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:44:49-07:00: heartbeat: uptime=480s pid=6581 rss_kb=1712 cpu=0.10s clients=2 received=720 appended=720 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=240 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=240 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=240 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:44:49-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:44:50-07:00: heartbeat: uptime=480s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:44:51-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:53-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:55-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:57-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:44:59-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.6% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:01-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:03-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:05-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:07-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:09-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:11-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:13-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:15-07:00 air=23.4C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:17-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:19-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:21-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:23-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:25-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:27-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:29-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:31-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:33-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:35-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:37-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:39-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:41-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:43-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:45-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:47-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+hub: 2026-12-10T04:45:49-07:00: heartbeat: uptime=540s pid=6581 rss_kb=1712 cpu=0.12s clients=2 received=810 appended=810 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=270 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=270 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=270 err=0 seen=1s ok_age=1s stale=0]
+2026-12-10T04:45:49-07:00 air=23.3C rh=24.4% surface=23.1C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:45:50-07:00: heartbeat: uptime=540s pid=6579 rss_kb=1504 | hub[pid=6581 alive=1 restarts=0 rss_kb=1712] ds18b20_reader[pid=6582 alive=1 restarts=0 rss_kb=1364] si7021_reader[pid=6583 alive=1 restarts=0 rss_kb=1296]
+2026-12-10T04:45:51-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:53-07:00 air=23.3C rh=24.4% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:55-07:00 air=23.3C rh=24.4% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:57-07:00 air=23.3C rh=24.4% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:45:59-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:01-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:03-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:05-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:07-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:09-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:11-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:13-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:15-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:17-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:19-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:21-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:23-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:25-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:27-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:29-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:31-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:33-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:35-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:37-07:00 air=23.3C rh=24.3% surface=23.1C dew=1.8C surface_rh=24.7% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:39-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:41-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:43-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:45-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+2026-12-10T04:46:47-07:00 air=23.3C rh=24.3% surface=23.0C dew=1.8C surface_rh=24.8% condensation=0 favorable=0 degraded=0 wet_hours=0.000 level=OK
+supervisor: 2026-12-10T04:46:49-07:00: stopping: shutting the children down
+supervisor: 2026-12-10T04:46:49-07:00: stopping ds18b20_reader (pid 6582) with SIGTERM
+supervisor: 2026-12-10T04:46:49-07:00: stopping si7021_reader (pid 6583) with SIGTERM
+ds18b20_reader: stopping
+si7021_reader: stopping
+hub: 2026-12-10T04:46:49-07:00: client 2 (si7021_rh+si7021_temp) disconnected: closed by the reader
+hub: 2026-12-10T04:46:49-07:00: client 3 (ds18b20) disconnected: closed by the reader
+supervisor: 2026-12-10T04:46:49-07:00: ds18b20_reader (pid 6582) exited with code 0 after 599.9s
+supervisor: 2026-12-10T04:46:49-07:00: si7021_reader (pid 6583) exited with code 0 after 599.9s
+supervisor: 2026-12-10T04:46:49-07:00: stopping hub (pid 6581) with SIGTERM
+hub: 2026-12-10T04:46:49-07:00: stopping
+hub: 2026-12-10T04:46:49-07:00: final heartbeat: uptime=599s pid=6581 rss_kb=1712 cpu=0.13s clients=0 received=900 appended=900 append_failures=0 rejected=0 gaps=0 lost=0 resets=0 unpaired=0 syncs=1 sync_failures=0 pruned=0 level=OK wet_hours=0.000 degraded=0 | si7021_rh[ok=300 err=0 seen=1s ok_age=1s stale=0] si7021_temp[ok=300 err=0 seen=1s ok_age=1s stale=0] ds18b20[ok=300 err=0 seen=1s ok_age=1s stale=0]
+hub: 2026-12-10T04:46:49-07:00: shutdown: clean
+supervisor: 2026-12-10T04:46:49-07:00: hub (pid 6581) exited with code 0 after 600.0s
+supervisor: 2026-12-10T04:46:49-07:00: final heartbeat: uptime=600s pid=6579 rss_kb=1504 | hub[pid=- alive=0 restarts=0 stopped] ds18b20_reader[pid=- alive=0 restarts=0 stopped] si7021_reader[pid=- alive=0 restarts=0 stopped]
+supervisor: 2026-12-10T04:46:49-07:00: shutdown: clean

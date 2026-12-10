@@ -1,0 +1,8 @@
+== idle
+  ds18b20_temp n=299 min=1983 median=2016 p95=2016 p99=2016 max=2016 stdev=16.0 (ms; target 2000) errors=0
+  si7021_rh    n=299 min=1998 median=2000 p95=2000 p99=2002 max=2002 stdev=0.4 (ms; target 2000) errors=0
+  si7021_temp  n=299 min=1998 median=2000 p95=2000 p99=2002 max=2002 stdev=0.4 (ms; target 2000) errors=0
+== loaded
+  ds18b20_temp n=299 min=1864 median=1996 p95=2112 p99=2120 max=2132 stdev=64.4 (ms; target 2000) errors=96
+  si7021_rh    n=299 min=1996 median=2000 p95=2001 p99=2004 max=2005 stdev=0.9 (ms; target 2000) errors=0
+  si7021_temp  n=299 min=1996 median=2000 p95=2001 p99=2004 max=2005 stdev=0.9 (ms; target 2000) errors=0

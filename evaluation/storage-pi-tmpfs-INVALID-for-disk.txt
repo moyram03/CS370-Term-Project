@@ -1,0 +1,122 @@
+./build/bench_applog 
+=== applog storage benchmark ===
+host:        MoldDetector (Linux 6.18.50+rpt-rpi-v8 aarch64), 4 online CPUs
+temp folder: /tmp/applog_bench.sWmCPo
+             (removed at exit and on Ctrl-C/SIGTERM; NOT after kill -9)
+filesystem:  tmpfs on tmpfs (mounted at /tmp)
+statfs:      magic 0x1021994 (tmpfs)
+free space:  452.8 MiB (need 15.8 MiB)
+WARNING: tmpfs is in memory; fsync does nothing there, so the timings
+         will not reflect a disk. Use --dir on a disk-backed folder.
+settings:    n=990 batch=30 load-workers=1 recover-reps=10 recover-sizes=10000,259200
+timing:      CLOCK_MONOTONIC per operation; contents checked after each
+             experiment (untimed); each file deleted before the next starts
+
+--- idle: append only (990 records, no fsync during the run) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        2.7        2.9        2.9        3.0        3.7       34.0
+total 3.05 ms for 990 records: 3.1 us per record, 324483 records/s
+verified 990 records (every field and reserved bytes); file deleted
+note: the data is only in the OS cache here; applog_close() syncs it, untimed.
+
+--- idle: fsync after every record (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        2.7        2.8        2.9        2.9        3.2       14.3
+fsync                            990        0.5        0.6        0.5        0.6        0.6        0.6
+append + fsync                   990        3.3        3.4        3.5        3.5        3.8       14.9
+total 3.54 ms for 990 records: 3.6 us per record, 279755 records/s
+fsyncs: 990
+verified 990 records (every field and reserved bytes); file deleted
+
+--- idle: fsync after every 30 records (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        2.7        2.8        2.9        2.9        3.1        9.4
+fsync                             33        0.5        0.5        0.5        0.6        0.6        0.6
+total 2.97 ms for 990 records: 3.0 us per record, 333530 records/s
+fsyncs: 33 (n is a multiple of 30, so no partial batch was left)
+verified 990 records (every field and reserved bytes); file deleted
+
+--- idle: summary (all records on disk at the end of both fsync runs) ---
+strategy                      fsyncs     total ms    us/record    records/s
+append only (no fsync)             0         3.05          3.1       324483
+fsync every record               990         3.54          3.6       279755
+fsync every 30                    33         2.97          3.0       333530
+fsync every 30 is 1.2x faster per record than fsync every record
+
+--- idle: recovery after a SIMULATED incomplete write ---
+(file truncated mid-record, 16 of 32 bytes of the last record left;
+ NOT a real power outage; warm page cache)
+operation (us)                     n        min     median       mean        p95        p99        max
+applog_open, 10000 records        10    24441.6    24634.2    24641.9    24875.8    24875.8    24875.8
+applog_open, 259200 records       10   634314.2   634592.1   634587.3   634917.4   634917.4   634917.4
+10000 records (0.3 MiB): median 24.63 ms, 12 MiB/s
+259200 records (7.9 MiB): median 634.59 ms, 12 MiB/s
+each rep: records_ok == K, bytes_truncated == 16, size == K x 32,
+and every recovered record verified; each log deleted after its size
+
+=== CPU load: starting 1 busy-loop worker(s), no file I/O ===
+load workers: 7028 (benchmark pid 7027)
+
+--- load (1 worker): append only (990 records, no fsync during the run) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        2.8        2.9        2.9        3.0        3.9       25.7
+total 3.01 ms for 990 records: 3.0 us per record, 328446 records/s
+verified 990 records (every field and reserved bytes); file deleted
+note: the data is only in the OS cache here; applog_close() syncs it, untimed.
+
+--- load (1 worker): fsync after every record (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        2.8        2.8        2.9        2.9        3.3       16.2
+fsync                            990        0.5        0.5        0.5        0.6        0.6        0.6
+append + fsync                   990        3.4        3.5        3.5        3.5        3.9       16.9
+total 3.55 ms for 990 records: 3.6 us per record, 278484 records/s
+fsyncs: 990
+verified 990 records (every field and reserved bytes); file deleted
+
+--- load (1 worker): fsync after every 30 records (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        2.7        2.9        2.9        2.9        3.6       13.4
+fsync                             33        0.5        0.5        0.5        0.6        0.6        0.6
+total 2.99 ms for 990 records: 3.0 us per record, 330857 records/s
+fsyncs: 33 (n is a multiple of 30, so no partial batch was left)
+verified 990 records (every field and reserved bytes); file deleted
+
+--- load (1 worker): summary (all records on disk at the end of both fsync runs) ---
+strategy                      fsyncs     total ms    us/record    records/s
+append only (no fsync)             0         3.01          3.0       328446
+fsync every record               990         3.55          3.6       278484
+fsync every 30                    33         2.99          3.0       330857
+fsync every 30 is 1.2x faster per record than fsync every record
+
+--- load (1 worker): recovery after a SIMULATED incomplete write ---
+(file truncated mid-record, 16 of 32 bytes of the last record left;
+ NOT a real power outage; warm page cache)
+operation (us)                     n        min     median       mean        p95        p99        max
+applog_open, 10000 records        10    24644.9    24934.8    24905.3    25081.8    25081.8    25081.8
+applog_open, 259200 records       10   634467.8   635049.1   635222.7   635950.6   635950.6   635950.6
+10000 records (0.3 MiB): median 24.93 ms, 12 MiB/s
+259200 records (7.9 MiB): median 635.05 ms, 12 MiB/s
+each rep: records_ok == K, bytes_truncated == 16, size == K x 32,
+and every recovered record verified; each log deleted after its size
+load workers stopped: 1 of 1 reaped
+
+--- idle vs load (1 worker) (microseconds) ---
+measurement                                  idle         load   load/idle
+append only: append median                    2.9          2.9       0.99x
+append only: append p99                       3.7          3.9       1.04x
+every record: append median                   2.8          2.8       1.00x
+every record: fsync median                    0.6          0.5       0.97x
+every record: fsync p99                       0.6          0.6       1.00x
+every record: cost per record                 3.6          3.6       1.00x
+every 30: append median                       2.8          2.9       1.01x
+every 30: fsync median                        0.5          0.5       1.00x
+every 30: fsync p99                           0.6          0.6       1.00x
+every 30: cost per record                     3.0          3.0       1.01x
+
+--- recovery: idle vs load (1 worker) (milliseconds) ---
+measurement                                  idle         load   load/idle
+recover 10000 records: median                24.6         24.9       1.01x
+recover 10000 records: p99                   24.9         25.1       1.01x
+recover 259200 records: median              634.6        635.0       1.00x
+recover 259200 records: p99                 634.9        636.0       1.00x
+removed temp folder
