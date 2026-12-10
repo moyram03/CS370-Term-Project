@@ -1,0 +1,90 @@
+=== applog storage benchmark ===
+host:        denver (Linux 5.14.0-687.39.1.el9_8.x86_64 x86_64), 20 online CPUs
+temp folder: /tmp/applog_bench.Ks27dy
+             (removed at exit and on Ctrl-C/SIGTERM; NOT after kill -9)
+filesystem:  ext4 on /dev/nvme0n1p3 (mounted at /)
+statfs:      magic 0xEF53 (ext2/ext3/ext4)
+free space:  6997.2 MiB (need 15.8 MiB)
+settings:    n=990 batch=30 load-workers=1 recover-reps=10 recover-sizes=10000,259200
+timing:      CLOCK_MONOTONIC per operation; contents checked after each
+             experiment (untimed); each file deleted before the next starts
+
+--- idle: append only (990 records, no fsync during the run) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        0.5        0.8        0.7        0.8        1.1       23.3
+total 0.76 ms for 990 records: 0.8 us per record, 1305425 records/s
+verified 990 records (every field and reserved bytes); file deleted
+note: the data is only in the OS cache here; applog_close() syncs it, untimed.
+
+--- idle: fsync after every record (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        1.6       10.5       10.6       13.6       30.3      317.2
+fsync                            990      490.8     1034.4     1192.5     2662.9     3199.6     4378.9
+append + fsync                   990      494.1     1047.2     1203.2     2665.3     3210.6     4389.6
+total 1191.35 ms for 990 records: 1203.4 us per record, 831 records/s
+fsyncs: 990
+verified 990 records (every field and reserved bytes); file deleted
+
+--- idle: fsync after every 30 records (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        0.5        1.0        3.4        6.4       11.0       18.0
+fsync                             33      707.9     1015.6     1098.8     2079.5     3050.0     3050.0
+total 39.67 ms for 990 records: 40.1 us per record, 24954 records/s
+fsyncs: 33 (n is a multiple of 30, so no partial batch was left)
+verified 990 records (every field and reserved bytes); file deleted
+
+--- idle: summary (all records on disk at the end of both fsync runs) ---
+strategy                      fsyncs     total ms    us/record    records/s
+append only (no fsync)             0         0.76          0.8      1305425
+fsync every record               990      1191.35       1203.4          831
+fsync every 30                    33        39.67         40.1        24954
+fsync every 30 is 30.0x faster per record than fsync every record
+
+=== CPU load: starting 1 busy-loop worker(s), no file I/O ===
+load workers: 1995332 (benchmark pid 1995272)
+
+--- load (1 worker): append only (990 records, no fsync during the run) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        0.5        0.6        0.6        0.8        0.8       11.6
+total 0.66 ms for 990 records: 0.7 us per record, 1497740 records/s
+verified 990 records (every field and reserved bytes); file deleted
+note: the data is only in the OS cache here; applog_close() syncs it, untimed.
+
+--- load (1 worker): fsync after every record (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        1.7       10.0        9.9       14.6       34.2      284.8
+fsync                            990      474.1      766.5      847.3     1372.7     2541.2     3376.5
+append + fsync                   990      476.3      776.0      857.2     1382.9     2551.1     3386.5
+total 848.81 ms for 990 records: 857.4 us per record, 1166 records/s
+fsyncs: 990
+verified 990 records (every field and reserved bytes); file deleted
+
+--- load (1 worker): fsync after every 30 records (990 records) ---
+operation (us)                     n        min     median       mean        p95        p99        max
+append                           990        0.5        1.0        2.1        6.4       10.5       45.1
+fsync                             33      617.1      843.3      896.8     1160.4     2968.0     2968.0
+total 31.68 ms for 990 records: 32.0 us per record, 31251 records/s
+fsyncs: 33 (n is a multiple of 30, so no partial batch was left)
+verified 990 records (every field and reserved bytes); file deleted
+
+--- load (1 worker): summary (all records on disk at the end of both fsync runs) ---
+strategy                      fsyncs     total ms    us/record    records/s
+append only (no fsync)             0         0.66          0.7      1497740
+fsync every record               990       848.81        857.4         1166
+fsync every 30                    33        31.68         32.0        31251
+fsync every 30 is 26.8x faster per record than fsync every record
+load workers stopped: 1 of 1 reaped
+
+--- idle vs load (1 worker) (microseconds) ---
+measurement                                  idle         load   load/idle
+append only: append median                    0.8          0.6       0.80x
+append only: append p99                       1.1          0.8       0.77x
+every record: append median                  10.5         10.0       0.95x
+every record: fsync median                 1034.4        766.5       0.74x
+every record: fsync p99                    3199.6       2541.2       0.79x
+every record: cost per record              1203.4        857.4       0.71x
+every 30: append median                       1.0          1.0       1.00x
+every 30: fsync median                     1015.6        843.3       0.83x
+every 30: fsync p99                        3050.0       2968.0       0.97x
+every 30: cost per record                    40.1         32.0       0.80x
+removed temp folder
