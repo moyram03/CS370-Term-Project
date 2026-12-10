@@ -1,0 +1,13 @@
+2026-12-08T11:48:55-07:00 FAULT START: DS18B20 data wire (pin 7) unplugged
+2026-12-08T11:54:58-07:00 NOTE: earlier FAULT START was the wrong jumper, sensor stayed connected
+2026-12-08T11:54:58-07:00 FAULT START: DS18B20 data wire (pin 7) unplugged
+2026-12-08T12:05:51-07:00 FAULT END: DS18B20 data wire reconnected
+2026-12-08T12:08:19-07:00 FAULT START: kill -9 si7021_reader
+2026-12-08T12:10:18-07:00 NOTE: manual times were written after acting; log timestamps are authoritative (failure detected 11:54:07, recovered 12:05:37). The 11:48:55 entry was a wrong jumper with no effect.
+2026-12-09T22:30:46-07:00 GT START: DS18B20 tip on ice pack (in bag), dew=1.7C
+2026-12-09T22:37:07-07:00 GT OBS: DRY
+2026-12-09T22:41:54-07:00 GT OBS: DRY
+2026-12-09T22:47:15-07:00 GT OBS: DRY
+2026-12-09T22:51:51-07:00 GT OBS: FOGGY
+2026-12-09T22:52:00-07:00 GT END: ice pack removed
+2026-12-09T22:55:03-07:00 GT OBS: DRY
