@@ -5,3 +5,4 @@ Dev1.zip
 *.log.tmp
 *.sock
 process/*/transcripts/
+*.jsonl
