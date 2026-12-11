@@ -2,7 +2,7 @@
 
 CS370 Term Project (mold risk monitor). My part was Mechanism D, the custom storage layer, plus the storage benchmark and the storage sections of the M5 documents.
 
-The sources are my eight raw Claude Code transcripts in `individual/moises/cs370-transcripts/` and the git history. Dates are local time (the same as the git commit dates), with the UTC timestamp from the transcript in brackets. Prompts are quoted exactly as I typed them, typos included. "…" marks text I cut.
+The sources are my eight raw Claude Code transcripts in `process/moises/` and the git history. Dates are local time (the same as the git commit dates), with the UTC timestamp from the transcript in brackets. Prompts are quoted exactly as I typed them, typos included. "…" marks text I cut.
 
 | Transcript | What it covers |
 |---|---|
