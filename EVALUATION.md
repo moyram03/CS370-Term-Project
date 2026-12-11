@@ -1,180 +1,226 @@
 # Evaluation - M&R (Moises Ramirez, Rishab Karki)
 
-Items marked **TODO (Rishab)** are Pi and Mechanism E results that are
-still to be filled in. Every number in this report comes from a log or
-result file in this repository.
+Every number comes from a file in `evaluation/` unless marked as from a
+session transcript. Pi results: `evaluation/soak/`, `soak-insurance/`,
+`timing/`, `storage-pi-sdcard.txt`. Denver storage results: the
+`final_*.txt` and `storage-*-denver` files.
 
 ## 1. Setup
 
-- **Device:** Raspberry Pi 4 Model B, Si7021 (I2C), DS18B20 (1-Wire).
-  TODO (Rishab): OS and kernel version, commit hash (`git describe` from
-  the hub startup line).
-- **Soak run:** TODO (Rishab): start time, end time, and duration, taken
-  from the hub and supervisor logs.
-- **Storage benchmark:** `build/bench_applog` on denver (Linux 5.14,
-  20 CPUs, local ext4 `/tmp`), same compiler flags as the hub (no `-O`).
-  Four runs: `evaluation/final_run1.txt`, `final_run2.txt`,
-  `final_run3.txt` (10 recovery repetitions each) and
-  `final_reps100.txt` (100 recovery repetitions). Each run has an idle
-  phase and a loaded phase (one busy-loop worker process).
+- **Device:** Raspberry Pi 4 Model B, 4 CPUs, Raspberry Pi OS Lite 64-bit
+  (Debian 13), kernel `6.18.50+rpt-rpi-v8`; Si7021 on I2C, DS18B20 on
+  1-Wire.
+- **48-hour soak (proof):** commit `f1ad6db` (the binaries that ran are in
+  `evaluation/soak/`). Started 2026-12-08 03:14:36 MST, stopped
+  2026-12-10 04:24:26 MST: **49 h 09 m 49 s** (`uptime=176989s` in the
+  hub's final heartbeat). Every status line and hourly heartbeat is
+  timestamped (`soak-output.txt`, `hub-heartbeats.txt`,
+  `supervisor-heartbeats.txt`); the clock was NTP-synced and the boot time
+  matches at start and end (`clock-start.txt`, `clock-end.txt`), so the run
+  was continuous. 30 s sample interval, fsync every 300 s, `--stale 90`,
+  30-day retention.
+- **Storage benchmark:** `bench_applog` on denver (20 CPUs, local ext4;
+  `final_run1-3.txt`, `final_reps100.txt`) and on the Pi's SD card
+  (`storage-pi-sdcard.txt`). Each has an idle phase and a loaded phase
+  (one busy-loop worker).
 
-## 2. Latency under idle and loaded CPU
+## 2. Latency and timing under idle and loaded CPU
 
-**Storage-operation latency (denver).** Ranges across the four
-runs, in microseconds:
+**Storage operations** (µs; denver is the range over four runs):
 
-| Operation | Idle median | Idle p99 | Loaded median | Loaded p99 |
-|---|---|---|---|---|
-| `applog_append` (no fsync) | 0.7-1.3 | 1.0-2.4 | 0.8-0.9 | 1.1-1.8 |
-| `fsync` every 30 records | 468-558 | 552-948 | 455-471 | 501-588 |
+| Operation | Machine | Idle median | Idle p99 | Loaded median | Loaded p99 |
+|---|---|---|---|---|---|
+| `applog_append` | denver | 0.7-1.3 | 1.0-2.4 | 0.8-0.9 | 1.1-1.8 |
+| fsync every 30 records | denver | 468-558 | 552-948 | 455-471 | 501-588 |
+| `applog_append` | Pi SD | 7.8 | 18.3 | 3.1 | 4.3 |
+| fsync every record | Pi SD | 3110.2 | 39149.8 | 2973.4 | 6772.8 |
+| fsync every 30 records | Pi SD | 2967.4 | 3959.5 | 2944.6 | 5536.3 |
 
-An append only hands 32 bytes to the OS, so it takes about 1 us. The
-cost of making data durable is the fsync, about 0.5 ms. The single
-load worker did not slow either one down (load/idle ratios for the
-fsync median were 0.84-0.97x). This measures only the storage
-operations, not the path from sensor to disk.
+An append only hands 32 bytes to the OS; durability costs the fsync,
+~0.5 ms on denver and ~3 ms on the SD card, with spikes to 39 ms (likely
+SD-card housekeeping). One load worker did not slow either. A first Pi run
+used `/tmp`, which is RAM (tmpfs) on this OS (fsync 0.5 µs); it is kept
+only as `storage-pi-tmpfs-INVALID-for-disk.txt` and not used.
 
-**End-to-end (reader to hub to log, Pi).** TODO (Rishab): latency
-distribution (n, median, p95, p99, max) idle and with CPU load, and how
-it was measured.
+**Sampling cadence on the Pi.** The hub does not record arrival times, so
+end-to-end latency was not measured. We measured how steadily each reader
+keeps its schedule: intervals between stored timestamps, 10 min idle then
+10 min with `stress-ng --cpu 4`, 2 s interval, target 2000 ms
+(`evaluation/timing/`).
+
+| Stream | Run | Median | p99 | Max | Stdev | Read errors |
+|---|---|---|---|---|---|---|
+| Si7021 | idle | 2000 | 2002 | 2002 | 0.4 | 0 / 300 |
+| Si7021 | loaded | 2000 | 2004 | 2005 | 0.9 | 0 / 300 |
+| DS18B20 | idle | 2016 | 2016 | 2016 | 16.0 | 0 / 300 |
+| DS18B20 | loaded | 1996 | 2120 | 2132 | 64.4 | **96 / 300** |
+
+The Si7021 stayed within 5 ms of schedule with every core busy. **Under
+full load, 32% of DS18B20 reads failed (0% idle).** The likely cause is
+that `w1-gpio` times the 1-Wire bus in software, which a saturated CPU
+disrupts, while the Si7021 uses the hardware I2C controller (inferred, not
+instrumented). Every bad read was rejected, the sensor never went stale,
+and hub memory, CPU and counters (`gaps=0 lost=0`) were the same idle and
+loaded.
 
 ## 3. CPU and memory per process
 
-Available from the logs: the hub heartbeat has `rss_kb` (current
-VmRSS) and `cpu=` (total user + system CPU seconds since start). CPU
-utilization is 100 x Δcpu / Δtime between two heartbeats, both in
-seconds. The supervisor heartbeat has `rss_kb` for itself and for each
-child. **No CPU time is logged for the supervisor or the readers.**
+The hub heartbeat logs `rss_kb` (current VmRSS) and `cpu=` (CPU seconds
+since start); the supervisor logs `rss_kb` for itself and each child. No
+CPU time is logged for the supervisor or readers, so it was taken from
+`ps` just before the soak stopped (`ps-final.txt`, whole seconds).
 
-TODO (Rishab): RSS table and plot from the heartbeats, hub CPU % from
-the `cpu=` change, and how reader and supervisor CPU was measured if it
-was measured another way (e.g. `ps` or `top`), or state that it was not
-measured.
+| Process | RSS hours 1-8 (KB) | RSS hours 9-49 (KB) | CPU time | Utilization |
+|---|---|---|---|---|
+| hub | 1716 | 1716 | 10.58 s / 176,989 s | 0.006% |
+| supervisor | 1500 | 1500 | 0 s | < 0.001% |
+| ds18b20_reader | 1352 | 1424 | 1 min 47 s / 176,872 s | 0.06% |
+| si7021_reader | 1268 | 1284 (new pid after restart) | 1 s / 144,849 s | < 0.001% |
 
-## 4. Domain metric: sustained sample rate and completeness
+Memory was flat for 49 h. The only change is a one-time 72 KB step in
+`ds18b20_reader` during the hour of the injected fault, flat for the next
+41 h (consistent with a first-use allocation on its error path, not a
+leak). The hub used 0.04-0.31 s of CPU per hour; idle vs loaded in the
+timing runs it was 0.13 vs 0.14 s per 10 min at 1712-1716 KB. The DS18B20
+reader's higher CPU fits the software-timed 1-Wire bus being charged to
+it. All four processes together used well under 0.1% of one core.
 
-The Si7021 reader produces two streams (humidity and air temperature,
-from one measurement every 30 s). The DS18B20 reader produces one
-(surface temperature, every 30 s). Over a run of length T, each of the
-three streams should produce T / 30 s readings. **Completeness** is
-received / expected for each stream. The hub heartbeat accounts for
-what was missing: `gaps` and `lost` (sequence-number gaps and the
-readings lost in them), `resets` (reader restarts), `unpaired`
-(humidity without a matching air temperature), `rejected` (invalid
-messages) and append failures.
+## 4. Domain metric: completeness and detection
 
-TODO (Rishab): expected vs received per sensor, completeness %, the
-counter values from the final heartbeat, and the sustained sample rate.
+Each of the three streams (humidity, air temperature, surface
+temperature) should produce one reading per 30 s: 176,989 / 30 ≈ 5,900.
+
+| Stream | Received | OK | Errors | Completeness | Valid |
+|---|---|---|---|---|---|
+| Si7021 humidity | 5,901 | 5,901 | 0 | 100% | 100% |
+| Si7021 air temp | 5,901 | 5,901 | 0 | 100% | 100% |
+| DS18B20 surface | 5,900 | 5,877 | 23 | 100% | 99.6% |
+
+Final counters: `received=17702 appended=17702 append_failures=0
+rejected=0 gaps=0 lost=0 resets=1 unpaired=0 syncs=589 sync_failures=0`.
+The 23 errors are the injected 11.5-minute disconnect; `resets=1` is the
+injected `kill -9` (whose restarted reader read once immediately, hence
+5,901). Rate: 17,702 / 176,989 s = 0.1000 samples/s, exactly 3 per 30 s.
+Decoding `soak.log` afterwards gave `records: 17702` with valid checksums
+(`soak-dump.txt`). No gap between status lines exceeded 31 s. The level
+correctly stayed `OK` (`wet_hours=0.000`): the room was dry (surface RH
+25-37%, far below 80%).
+
+**Condensation ground truth (ice pack, 2026-12-09 22:30-22:52).** The
+DS18B20 tip was held on a bagged ice pack and checked by eye
+(`fault-notes.txt`, `icepack-window.txt`); dew point 1.7-2.4 °C.
+
+| Time | Tip | Surface / dew (°C) | `condensation` | Agree |
+|---|---|---|---|---|
+| 22:37:07 | dry | 6.1 / 2.0 | 0 | yes |
+| 22:41:54 | dry | 2.1 / 2.1 | 1 | early |
+| 22:47:15 | dry | 1.3 / 2.2 | 1 | early |
+| 22:51:51 | foggy | 1.4 / 2.2 | 1 | yes |
+| after 22:52:49 | dry | 3.3, rising | 0 | yes |
+
+3 of 5 agreed, **0 missed and 2 early**: it flagged condensation when the
+surface reached the dew point, ~10 min before fog was visible, and cleared
+~50 s after the pack was removed. `surface_rh` crossed 80% at 4.9 °C
+(predicted ≈ 5 °C).
 
 ## 5. Fault injection
 
-**Provisional:** these rows follow the failure modes in the current
-DESIGN.md, which is not finalized yet. The table will be updated if
-that list changes.
-
-| Failure mode | How it was injected | Result |
+| Failure mode | Injection | Result |
 |---|---|---|
-| Si7021 error | TODO (Rishab) | TODO (Rishab) |
-| DS18B20 error | TODO (Rishab): DS18B20 data wire removed | TODO (Rishab) |
-| Stale sensor | TODO (Rishab) | TODO (Rishab) |
-| Reader crash | TODO (Rishab): `kill -9` of a reader | TODO (Rishab) |
-| Hub crash | TODO (Rishab): `kill -9` of the hub | TODO (Rishab) |
-| Lost readings | TODO (Rishab) | TODO (Rishab) |
-| Power outage | **Simulated only:** last record cut to 16 of 32 bytes | Recovered every time (see below) |
-| Storage write failure | **Simulated only:** file size capped with `RLIMIT_FSIZE` | Partial record removed (see below) |
+| DS18B20 error | Data wire (GPIO4) unplugged in the soak, Dec 8 11:54-12:05 | Rejected on the next read; analysis degraded; recovered on reconnect |
+| Stale sensor | Same disconnect (> 90 s without a good reading) | `stale, degraded` 61 s after the first error; `recovered` on reconnect |
+| Reader crash | `kill -9 si7021_reader` in the soak, Dec 8 12:08:19 | Restarted and sending again within the same second; 0 lost |
+| Lost readings | Not induced | 0 gaps / 0 lost over 49 h, including across the restart |
+| Power outage | **Simulated:** last record cut to 16 of 32 bytes | Recovered in every repetition (§6) |
+| Storage write failure | **Simulated:** `RLIMIT_FSIZE` | Partial record removed, log valid |
+| Si7021 error, hub crash | Not injected on the Pi | Unit tests only (§7 Limitations) |
 
-TODO (Rishab): a short log excerpt under each Pi row (error, stale,
-degraded, restart, recovered lines).
-
-**Power outage (simulated).** No real power cut was done. The benchmark
-appends one more record, truncates the file 16 bytes short (half a
-record), and reopens it. In every repetition (100 per size in
-`final_reps100.txt`) `applog_open` kept all complete records, removed
-exactly 16 bytes, and every recovered record matched what was written.
-Unit tests also cover a bad checksum, a bad magic number, damage in the
-middle of the file, and appending after recovery. This does not
-reproduce a real power loss (warm page cache, no lost OS buffers).
-TODO (Rishab): the hub `recovery: records_kept=N bytes_truncated=M`
-line from a restart in the soak logs, if there is one.
-
-**Storage full (simulated).** `test_partial_write_is_removed` and
-`test_prune_disk_full` lower `RLIMIT_FSIZE` so a write fails partway
-with `EFBIG`. `applog_append` returns -1, the partial record is
-truncated, and the log stays valid; a failed prune leaves the log
-unchanged. This simulates a write failure; it is not a real full disk
-(`ENOSPC`). TODO (Rishab): hub log line if an append failure happened.
-
-## 6. Mechanism D: custom storage
-
-- **Batching.** fsync after every 30 records instead of every record
-  was 23.6-27.7x cheaper per record idle and 28.1-30.4x cheaper loaded
-  (cost per record about 18-22 us vs 479-553 us idle). Thirty records
-  is the design rate: 3 samples every 30 s, fsync every 5 minutes.
-- **Recovery time** (`final_reps100.txt`, 100 repetitions):
-
-  | Log size | Idle median | Idle p99 | Loaded median | Loaded p99 |
-  |---|---|---|---|---|
-  | 10,000 records (0.3 MiB) | 7.30 ms | 7.78 ms | 7.25 ms | 7.85 ms |
-  | 259,200 records (30 days, 7.9 MiB) | 176.9 ms | 181.9 ms | 178.5 ms | 184.0 ms |
-
-  In our denver experiments, recovery of a 30-day log (259,200
-  records) completed in under 0.2 s (p99 184.0 ms). Times on the Pi's
-  SD card may differ.
-- **Correctness.** `tests/test_applog.c` has 27 tests, 764 checks,
-  0 failed (append and read-back, record layout, recovery cases,
-  partial writes, retention/prune including crash after rename and
-  out-of-order timestamps). After every benchmark experiment every
-  record was checked field by field.
-- **Variability.** Run 2 had single fsyncs of 9.8 ms (idle) and
-  13.4 ms (loaded), far above the ~0.5 ms median. Other activity on
-  denver's shared disk is a possible cause; we did not confirm it.
-- **Memory and sanitizer checks (denver).** The complete test suite
-  (all seven test programs) passed all 7,996 checks both in a normal
-  build and under `make asan` (AddressSanitizer + UBSan, GCC 15.2.0).
-  Valgrind (`--leak-check=full --error-exitcode=1`) also passed for the
-  storage unit tests, the benchmark statistics tests and the quick
-  storage benchmark, with no reported memory errors or leaks.
-- **Memory checks (Pi).** ASan failed during initialization on the Pi
-  (an apparent address-space limitation, with both GCC and Clang), so
-  Valgrind is used there instead. TODO (Rishab): Valgrind result on the
-  Pi (not yet confirmed).
-
-## 7. Mechanism E: multi-process architecture
-
-TODO (Rishab): restart counts and backoff seen in the supervisor log,
-time from a crash to the restarted process sending again, readings lost
-around each restart (sequence gaps), evidence that the slow DS18B20
-did not delay the Si7021 stream, and IPC numbers.
-
-## 8. Limitations
-
-- Storage numbers are from denver, not the Pi. The SD card will have
-  different fsync times. fsync times also varied between runs on
-  denver; other activity on its shared disk is a possible cause.
-- The load test used one busy worker on 20 CPUs, so there was little
-  contention.
-- Power-loss recovery was only tested with a simulated cut-off write.
-  No real power cut was performed.
-- Storage-full was only tested with `RLIMIT_FSIZE`, not a full disk.
-- Readings not yet fsynced (up to 5 minutes, about 30 records) can be
-  lost in a real power loss.
-- Recovery truncates at the first bad record, so damage in the middle
-  of the log also drops the good records after it.
-- Analysis / Mechanism E: `wet_hours` and the risk level are kept only
-  in hub memory (`mold_init` at hub startup). After a hub restart they
-  start again at 0 and OK; a reader restart does not reset them.
-- TODO (Rishab): Pi and Mechanism E limitations.
-
-## 9. Reproducing the storage results
-
-On denver, with one compiler for everything:
+With the data wire unplugged the kernel returned an all-zero scratchpad
+with a valid CRC (`00 ... 00 : crc=00 YES`, `t=0`); the reader rejects it,
+so no false 0 °C was stored (`soak-output.txt`):
 
 ```
-export PATH=/usr/local/gcc/15.2.0/bin:$PATH LD_LIBRARY_PATH=/usr/local/gcc/15.2.0/lib64
-make clean
-make test                                               # includes test_applog: 764 checks
-make bench BENCH_ARGS="--dir /tmp"                      # like final_run1-3
-make bench BENCH_ARGS="--dir /tmp --recover-reps 100"   # like final_reps100
+ds18b20_reader: 2026-12-08T11:54:07-07:00: sensor error: reading or parsing w1_slave failed
+2026-12-08T11:54:36-07:00 air=22.5C rh=30.1% surface=- ... degraded=1 ...
+hub: 2026-12-08T11:55:08-07:00: sensor ds18b20 stale, degraded
+hub: 2026-12-08T12:05:37-07:00: sensor ds18b20 recovered
+supervisor: 2026-12-08T12:08:19-07:00: si7021_reader (pid 2880) killed by signal 9 (SIGKILL) after 32022.8s
+supervisor: 2026-12-08T12:08:19-07:00: started si7021_reader (pid 3616, restart #1): ./si7021_reader --hub ./hub.sock --interval 30
+hub: 2026-12-08T12:08:19-07:00: si7021: reader restarted (seq 2135 -> 0)
 ```
 
-Do not run the benchmark on the Pi while the soak test is running.
+The status line degrades on the first failed read; the separate stale
+alert waits 90 s so one glitchy read does not raise an alarm. The hub
+classified the sequence drop as a restart, not as lost samples.
+
+## 6. Mechanism comparisons
+
+**D: batched vs per-record fsync.** fsync every 30 records (the design
+rate: 3 samples per 30 s, fsync every 5 min) instead of every record was
+23.6-27.7x cheaper per record idle and 28.1-30.4x loaded on denver, and on
+the Pi SD card **41.4x idle** (116.6 vs 4,829.9 µs per record) and 29.2x
+loaded (111.5 vs 3,260.2 µs). The soak did 589 fsyncs, 0 failures.
+
+**D: recovery time** after a simulated cut-off write (median, p99):
+
+| Log size | denver idle (100 reps) | Pi SD idle (10 reps) |
+|---|---|---|
+| 10,000 records (0.3 MiB) | 7.30 ms, 7.78 ms | 28.2 ms, 29.7 ms |
+| 259,200 records (30 days, 7.9 MiB) | 176.9 ms, 181.9 ms | 651.8 ms, 653.3 ms |
+
+Every repetition kept all complete records, removed exactly 16 bytes and
+matched the written contents. `test_applog` has 27 tests, 764 checks;
+the whole suite passed 7,996 checks normally and under ASan/UBSan on
+denver. On the Pi ASan fails at startup (GCC and Clang), so Valgrind was
+used: all six test programs clean on the soaked build (Dec 8, from
+Rishab's transcript). Valgrind on the Pi earlier found a real bug,
+uninitialized padding compared with `memcmp` in `test_no_air`
+(`dbf524b`).
+
+**E: separate processes vs one loop.** Each DS18B20 read blocks ~750 ms,
+but only in its own process: under full load the DS18B20 failed 32% of
+reads while the Si7021 kept its schedule within 5 ms with 0 errors, and
+during the 11.5-minute disconnect every Si7021 cycle still produced a
+status line on time. One restart in 49 h (the injected kill): it had run
+longer than the 60 s stability window, so it restarted with no backoff;
+the backoff (1-30 s) is covered by `test_supervisor` (8 tests, 57 checks)
+but was not triggered on the Pi. 17,702 samples crossed the Unix sockets
+with 0 rejected or lost. `kill -TERM` of the supervisor stopped the
+readers, then the hub (final fsync, `shutdown: clean`), all with exit
+code 0.
+
+## 7. Limitations
+
+- **End-to-end latency was not measured**, only reader cadence.
+- **Si7021 errors and a hub crash were not injected on the Pi**; they are
+  covered only by unit tests (`test_sensors`, `test_hub`, `test_ipc`).
+- Power loss and a full disk were **simulated** (truncated record,
+  `RLIMIT_FSIZE`), not real. Pi recovery was timed with a warm page cache;
+  a cold start would be slower. Up to 5 minutes (~30 records) not yet
+  fsynced can be lost in a real power cut. Recovery truncates at the
+  first bad record, so damage mid-log also drops later good records.
+- The storage load test used one busy worker, so contention was low.
+  SD-card fsync (~3 ms, p99 up to 39 ms) is ~6x denver's.
+- **The DS18B20 is unreliable under heavy load** (32% failed reads).
+  Analysis uses a surface temperature only if the *latest* read is valid,
+  so it flips to degraded on each failure; using the last valid reading
+  younger than `--stale` would ride through it (not changed after the
+  feature freeze).
+- **The air sensor must be mounted away from the Pi:** near the board the
+  Si7021 read 4-8 °C high (`air=29.3C surface=22.7C` on Oct 30, from
+  Rishab's transcript; 25.0 vs 20.9 °C on Dec 7 in
+  `soak-insurance/soak-output.txt`); 20-30 cm away the gap was ~0.6 °C.
+  Surface RH is largely unaffected, but logged air values are biased.
+- `wet_hours` and the level live only in hub memory, so a hub restart
+  resets them (a reader restart does not); backoff state is lost if the
+  supervisor restarts.
+- Thresholds (80%/90% surface RH, 5-40 °C, WATCH 6/3 h, RISK 24/12 h) are
+  starting values; 80% and 5-40 °C follow ASHRAE 160, but the hours were
+  not tuned against long-term ground truth. The level warns of sustained
+  dampness; it does not detect mold. The condensation check was one
+  ice-pack trial judged by eye.
+
+**Reproducing:** `make bench BENCH_ARGS="--dir /tmp --recover-reps 100"`
+on denver (with GCC 15.2); `make bench BENCH_ARGS="--dir $HOME"` on the Pi,
+where `/tmp` is RAM. Cadence: `evaluation/timing/run-timing.sh`, then
+`python3 evaluation/timing/analyze.py`.
