@@ -2,7 +2,7 @@
 
 CS370 Term Project (mold risk monitor). My part was Mechanism D, the custom storage layer, plus the storage benchmark and the storage sections of the M5 documents.
 
-The sources are my six raw Claude Code transcripts in `cs370-transcripts/` and the git history. Dates are local time (the same as the git commit dates), with the UTC timestamp from the transcript in brackets. Prompts are quoted exactly as I typed them, typos included. "…" marks text I cut.
+The sources are my seven raw Claude Code transcripts in `individual/moises/cs370-transcripts/` and the git history. Dates are local time (the same as the git commit dates), with the UTC timestamp from the transcript in brackets. Prompts are quoted exactly as I typed them, typos included. "…" marks text I cut.
 
 | Transcript | What it covers |
 |---|---|
@@ -12,6 +12,7 @@ The sources are my six raw Claude Code transcripts in `cs370-transcripts/` and t
 | `c295af3c-9e58-4955-88c7-361db9b76f4d.jsonl` | Episodes 4 to 7 |
 | `8dc1c62f-279b-43c0-a195-dd915f30a179.jsonl` | Episode 8 |
 | `cdb8ba5e-6748-4923-8afe-f41c9972d4dd.jsonl` | Episode 9 |
+| `5d00bad1-8adf-492b-94e8-af8c46372d5f.jsonl` | The session that wrote this prompt log (Dec 10, 2026 [2026-12-10T07:18Z to 07:26Z], commit `41fd319`), no development work |
 
 Required episode types:
 
@@ -122,7 +123,7 @@ Required episode types:
 
 ## Gaps (things I could not find)
 
-- **Debugging loop with real hardware evidence:** none of my six transcripts has tool output from the Raspberry Pi or the sensors. All my runs were on denver, because the Pi and its 48-hour soak test were Rishab's, and I deliberately kept the benchmark off the Pi during the soak. Episode 6 is a real debugging loop driven by tool output on denver's machine and toolchain (ext4 on NVMe, the GCC 11 vs 15.2 `libasan.so.8` failure), but it is **not Pi hardware**. Pi evidence would have to come from Rishab's transcripts or from a new Pi session.
+- **Debugging loop with real hardware evidence:** none of my seven transcripts has tool output from the Raspberry Pi or the sensors. All my runs were on denver, because the Pi and its 48-hour soak test were Rishab's, and I deliberately kept the benchmark off the Pi during the soak. Episode 6 is a real debugging loop driven by tool output on denver's machine and toolchain (ext4 on NVMe, the GCC 11 vs 15.2 `libasan.so.8` failure), but it is **not Pi hardware**. Pi evidence would have to come from Rishab's transcripts or from a new Pi session.
 - **Review of Rishab's work:** there is no formal code review of a Rishab commit or PR in my transcripts. Episodes 8 and 9 are the closest: I had Claude check his hub, supervisor and mold code against what our report and design doc claim.
 - `947409b1-dc33-4c56-9da7-bf540536aea3.jsonl` contains only a `/login` command.
 - No transcript covers my commit `3a61b88` "M5: update problem memo for final design", or my DESIGN.md commits from Oct 26–27 (written by hand on GitHub).

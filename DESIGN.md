@@ -143,7 +143,7 @@ We use Claude Code to help us develop and test our project: understanding C and 
 
 Both team members review and test any code generated with AI to make sure we understand how it works and that it meets the project requirements.
 
-We keep copies of our Claude Code transcripts (`cs370-transcripts/`) to document how AI was used throughout the project.
+We keep copies of our Claude Code transcripts (`individual/moises/cs370-transcripts/`) to document how AI was used throughout the project.
 
 ## Changelog: What the M2 Design Got Wrong
 - **Mechanism F → E.** Our first memo (2026-09-22) chose F (high rate sampling pipeline) and D. By the M2 design (2026-10-27) we had replaced F with E, because reliable unattended monitoring matters more for mold than a high sample rate.
